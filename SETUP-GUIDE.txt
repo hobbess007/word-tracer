@@ -1,0 +1,92 @@
+WORD TRACER - SETUP GUIDE
+=========================
+
+You need: a free GitHub account, and Chrome on the tablet.
+Takes about 15 minutes. No coding.
+
+PART 1 - PUT THE APP ONLINE (on a computer or the tablet's browser)
+-------------------------------------------------------------------
+1. Unzip "Word Tracer.zip". You should see these 7 files:
+     index.html, manifest.webmanifest, sw.js, andika.woff2,
+     icon-192.png, icon-512.png, icon-maskable-512.png
+   (This guide file can be uploaded too; it doesn't matter.)
+
+2. Go to github.com and sign up for a free account (or sign in).
+   Remember your username - it becomes part of the app's address.
+
+3. Click the "+" at the top right, then "New repository".
+     - Repository name: word-tracer
+     - Choose "Public"
+     - Click "Create repository".
+
+4. On the next page, click the link "uploading an existing file".
+   Drag all 7 files into the box (or tap "choose your files").
+   Upload the files themselves, NOT the zip and NOT a folder.
+   Scroll down and click "Commit changes".
+
+5. Click "Settings" (top of the repository page), then "Pages" in
+   the left menu.
+     - Under "Build and deployment", Source: "Deploy from a branch"
+     - Branch: "main", folder: "/ (root)", then click "Save".
+
+6. Wait 1-2 minutes and refresh the Pages screen. It will show:
+     "Your site is live at https://YOUR-USERNAME.github.io/word-tracer/"
+   Open that link to check the app works.
+
+PART 2 - INSTALL IT ON THE TABLET (outside Samsung Kids)
+--------------------------------------------------------
+7. On the tablet, open Chrome (not Samsung Internet) and go to
+     https://YOUR-USERNAME.github.io/word-tracer/
+   Let it load fully, then reload it once.
+
+8. Tap Chrome's menu (three dots, top right) and choose
+   "Install app" (or "Add to home screen", then "Install").
+   Confirm. Word Tracer should now appear in the app drawer with its
+   yellow "Aa" icon, like any other app.
+
+   If Chrome only offers "Create shortcut", the app didn't finish
+   loading: close the tab, open the link again, wait a few seconds,
+   and try again.
+
+PART 3 - ADD IT TO SAMSUNG KIDS
+-------------------------------
+9. Open Samsung Kids. Tap the three dots (top right), then
+   "Parental controls" and enter your PIN.
+
+10. Go to "Allowed content" > "Apps", tap "+", tick Word Tracer,
+    and tap "Add". (On some versions: three dots > "Add and edit
+    apps" > "+".)
+
+11. Word Tracer now shows on the Samsung Kids home screen.
+    It works offline after the first launch.
+
+IF WORD TRACER IS NOT IN THE SAMSUNG KIDS APP LIST
+--------------------------------------------------
+- Check tablet Settings > Apps. If "Word Tracer" isn't listed there,
+  it was added as a shortcut instead of installed: repeat step 8.
+- If it IS in Settings > Apps but Samsung Kids still won't offer it,
+  Samsung Kids is limiting web apps on your tablet. In that case
+  ask Claude to build a regular Android app (APK) instead.
+
+USING IT
+--------
+- A word and picture appear. Your child traces the faint letters.
+- Hear: reads the word aloud. A-B-C: spells it, then says it.
+- Undo / Clear: erase the last line / everything.
+- I did it!: earns a star and moves to a new word.
+- Gear button = grown-up settings: word level, lowercase/UPPERCASE,
+  tracing on/off, your own words (names, spelling lists), auto-speak,
+  and "Stylus only".
+- "Stylus only" ignores palm and finger touches, but only works with
+  an active stylus like the S Pen. A basic rubber-tip stylus counts
+  as a finger, so leave it off if you use one of those.
+
+NOTES
+-----
+- The app is public (anyone with the link can open it) but it holds
+  nothing personal. Your own words and stars are saved only on the
+  tablet.
+- To update the app later: upload the changed files to the same
+  repository (they replace the old ones), and change the version
+  line at the top of sw.js (e.g. v1 to v2) so the tablet picks up
+  the update.
