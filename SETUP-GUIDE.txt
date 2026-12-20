@@ -70,21 +70,25 @@ IF WORD TRACER IS NOT IN THE SAMSUNG KIDS APP LIST
 
 USING IT
 --------
-- Theme button (top, next to the stars): pick Words or Sentences, then a
-  theme: Animals, Colors, Holidays, Race Cars, Pokemon, Minecraft,
-  50 States, Number Words, Numerals (up to 4 digits), Sight Words,
+- Category button (top): pick Words or Sentences, then a category:
+  Animals, Colors, Holidays, Race Cars, Pokemon, Minecraft, 50 States,
+  Number Words, Numerals (up to 4 digits), Math, Sight Words,
   Everyday, Mix, or My Words.
+- Letters follow Handwriting Without Tears: green dot = start
+  (numbered when a letter has more than one stroke), arrow = direction,
+  red ring = finish. "Show me" animates how to write it.
 - Hear: reads it aloud. A-B-C: spells it, then says it.
-- Undo / Clear: erase the last line / everything.
-- Submit: scores how well the writing stayed inside the letters and
-  covered them. 50%+ Not bad, 70%+ Good, 80%+ Great, 90%+ Awesome.
-  50% or more earns a star. Parts outside the letters turn red.
-- Gear button = grown-up settings: word length, letter case, tracing
-  on/off, scoring Easy/Normal/Hard, your own words, auto-speak,
+- Submit (letters): scores the tracing. 50%+ Not bad, 70%+ Good,
+  80%+ Great, 90%+ Awesome. 50% or more earns a star. Parts outside the
+  letters turn red.
+- Math: write the answer in the Answer box, tap Submit to see the right
+  answer, then tap "I got it!" for a star or "Not yet".
+- Gear button = grown-up settings: word length, letter case, tracing,
+  start/finish dots, scoring Easy/Normal/Hard, math level and type,
+  carrying/borrowing (off at first), your own words, auto-speak,
   and "Stylus only".
 - "Stylus only" ignores palm and finger touches, but only works with
-  an active stylus like the S Pen. A basic rubber-tip stylus counts
-  as a finger, so leave it off if you use one of those.
+  an active stylus like the S Pen.
 
 NOTES
 -----

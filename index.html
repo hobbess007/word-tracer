@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Word Tracer</title>
-<meta name="claude:search" content="A handwriting practice app for young children. A random word, number or short sentence from a chosen theme appears with faint letters to trace on writing lines, and the child writes it with a stylus or finger. Submit scores how well the tracing stayed inside the letters, marks the parts that went outside, and awards a star. Like a tracing worksheet or penmanship pad on a tablet.">
+<meta name="claude:search" content="A handwriting practice app for young children. A random word, number, short sentence or two-digit math problem from a chosen category appears on writing lines; letters show where each stroke starts and ends, and a Show me button animates how to write them. The child traces with a stylus or finger, then Submit scores the tracing, marks parts outside the letters in red, or reveals the math answer. Like a tracing worksheet or penmanship pad on a tablet.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffb81c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,6 +19,7 @@ button{font:inherit;color:inherit;border:0;border-radius:18px;min-height:56px;pa
 button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,40,110,.25)}
 button:focus-visible{outline:4px solid var(--sky);outline-offset:2px}
 svg{width:28px;height:28px;flex:none}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -28,57 +29,66 @@ svg{width:28px;height:28px;flex:none}
 header{display:flex;align-items:center;gap:10px;padding:10px 14px}
 #card{flex:1;display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:8px 14px;box-shadow:0 4px 0 rgba(30,40,110,.25);min-height:72px}
 #pic{font-size:44px;line-height:1}
-#word{font-size:clamp(28px,5.5vw,48px);font-weight:700;letter-spacing:.03em;line-height:1.1}
+#word{font-size:clamp(28px,5.5vw,46px);font-weight:700;letter-spacing:.03em;line-height:1.1}
 #word.long{font-size:clamp(20px,3.2vw,30px);letter-spacing:0}
+#sub{font-size:15px;color:#6a6f94;font-weight:700}
 #card .sp{flex:1}
-#stars{font-size:24px;font-weight:700;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 rgba(30,40,110,.25);white-space:nowrap}
-#stars b{color:#e8a200}
+.starbox{font-size:24px;font-weight:700;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 rgba(30,40,110,.25);white-space:nowrap}
+.starbox b{color:#e8a200}
 .icon{padding:6px 14px}
-#themeBtn{font-size:30px;padding:6px 12px}
+#themeBtn{padding:6px 14px}
+#themeBtn span{font-size:30px;line-height:1}
+#stars2{display:none}
+@media (max-width:900px){#stars1{display:none}#stars2{display:block}#card{gap:8px;padding:8px 10px}#hear,#spell{padding:6px 10px}}
 </style>
 <header>
   <div id="card">
     <span id="pic" aria-hidden="true"></span>
-    <span id="word"></span>
+    <div><div id="word"></div><div id="sub"></div></div>
     <span class="sp"></span>
     <button id="hear" class="icon" aria-label="Hear it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>Hear</button>
     <button id="spell" class="icon" aria-label="Spell it">A·B·C</button>
   </div>
-  <button id="themeBtn" aria-label="Pick a theme"></button>
-  <div id="stars" aria-live="polite"><b>★</b> <span id="count">0</span></div>
+  <button id="themeBtn" aria-label="Change category"></button>
+  <div id="stars1" class="starbox" aria-live="polite"><b>★</b> <span class="count">0</span></div>
   <button id="gear" class="icon" aria-label="Grown-up settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <style>
 main{position:relative;margin:0 14px;border-radius:24px;overflow:hidden;background:var(--paper);box-shadow:inset 0 0 0 4px rgba(30,40,110,.12)}
 main canvas{position:absolute;inset:0;width:100%;height:100%}
-#marks{pointer-events:none}
+#anim,#marks{pointer-events:none}
 #pad{touch-action:none;cursor:crosshair}
 #result{position:fixed;z-index:4;left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));min-height:72px;transform:translateY(-20px);opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1);background:#fff;border-radius:22px;padding:8px 16px;box-shadow:0 4px 0 rgba(30,40,110,.25),0 10px 30px rgba(0,0,0,.15);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-#result .grow{flex:1}
 #result.on{opacity:1;transform:none;pointer-events:auto}
-#rTitle{font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1}
-#rPct{font-size:22px;color:#555}
+#result .grow{flex:1}
+#rTitle{font-size:clamp(28px,5vw,44px);font-weight:700;line-height:1}
+#rPct{font-size:20px;color:#555}
 #rStar{font-size:40px;color:#e8a200}
-#result .btns{display:flex;gap:10px}
-#again{background:#f3f3f7}
+#result .btns{display:flex;gap:10px;flex-wrap:wrap}
+#again,#notYet{background:#f3f3f7}
 #goNext{background:var(--sky);color:#fff}
+#gotIt{background:var(--green);color:#fff}
 #result.miss #rTitle{color:var(--sky)}
-#result.pass #rTitle{color:var(--green)}
+#result.pass #rTitle,#result.math #rTitle{color:var(--green)}
 #legend{font-size:15px;color:#b0201f;font-weight:700}
 </style>
 <main id="board">
   <canvas id="guide" aria-hidden="true"></canvas>
+  <canvas id="anim" aria-hidden="true"></canvas>
   <canvas id="pad" aria-label="Writing area"></canvas>
   <canvas id="marks" aria-hidden="true"></canvas>
-  <div id="result" role="status" aria-live="polite">
-    <span id="rStar" aria-hidden="true">★</span>
-    <div><div id="rTitle"></div><div id="rPct"></div></div>
-    <div id="legend">Red = outside the letters</div>
-    <span class="grow"></span>
-    <div class="btns"><button id="again">Try again</button><button id="goNext">Next ➜</button></div>
-  </div>
 </main>
+<div id="result" role="status" aria-live="polite">
+  <span id="rStar" aria-hidden="true">★</span>
+  <div><div id="rTitle"></div><div id="rPct"></div></div>
+  <div id="legend">Red = outside the letters</div>
+  <span class="grow"></span>
+  <div class="btns">
+    <button id="again">Try again</button><button id="goNext">Next ➜</button>
+    <button id="notYet">Not yet</button><button id="gotIt">★ I got it!</button>
+  </div>
+</div>
 
 <style>
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px}
@@ -88,11 +98,14 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px
 footer .sp{flex:1}
 #submit{background:var(--green);color:#fff;font-size:22px;padding:6px 28px}
 #next{background:var(--sky);color:#fff}
+#showMe svg{color:var(--green)}
 </style>
 <footer>
   <div class="colors" id="colors"></div>
   <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
   <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Clear</button>
+  <button id="showMe"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Show me</button>
+  <div id="stars2" class="starbox" aria-live="polite"><b>★</b> <span class="count">0</span></div>
   <span class="sp"></span>
   <button id="next">New one<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button id="submit">Submit</button>
@@ -101,7 +114,7 @@ footer .sp{flex:1}
 <style>
 .sheet{position:fixed;inset:0;background:rgba(30,40,110,.45);display:none;place-items:center;padding:16px;z-index:5}
 .sheet.open{display:grid}
-.panel{background:#fff;border-radius:24px;padding:20px 22px;width:min(620px,100%);max-height:100%;overflow:auto}
+.panel{background:#fff;border-radius:24px;padding:20px 22px;width:min(640px,100%);max-height:100%;overflow:auto}
 .panel h2{margin:0 0 10px;font:700 28px Andika,system-ui,sans-serif}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .modes button{background:#f3f3f7;box-shadow:none;font-size:22px}
@@ -112,19 +125,20 @@ footer .sp{flex:1}
 .tiles button[aria-pressed=true]{outline:5px solid var(--green)}
 #setPanel{font-family:system-ui,sans-serif;font-size:16px}
 #setPanel p.note{margin:-6px 0 14px;color:#555}
+#setPanel h3{margin:18px 0 0;font:700 18px system-ui,sans-serif;color:#6a6f94}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eee}
 .row label{font-weight:600}
 .row small{display:block;font-weight:400;color:#666}
 select,textarea{font:16px system-ui,sans-serif;border:2px solid #ccd;border-radius:12px;padding:8px 10px;min-height:44px}
 textarea{width:100%;min-height:90px;resize:vertical}
-input[type=checkbox]{width:28px;height:28px;accent-color:var(--green)}
+input[type=checkbox]{width:28px;height:28px;accent-color:var(--green);flex:none}
 .end{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 #resetStars{background:#f3f3f7;box-shadow:none}
 #closeSet,#closeTheme{background:var(--green);color:#fff}
 </style>
 <div id="themes" class="sheet" role="dialog" aria-modal="true" aria-labelledby="thTitle">
   <div class="panel">
-    <h2 id="thTitle">What do you want to write?</h2>
+    <h2 id="thTitle">Pick a category</h2>
     <div class="modes">
       <button id="mWords" aria-pressed="true">Words</button>
       <button id="mSent" aria-pressed="false">Sentences</button>
@@ -138,6 +152,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--green)}
   <div class="panel" id="setPanel">
     <h2 id="setTitle">Grown-up settings</h2>
     <p class="note">These are saved on this tablet.</p>
+    <h3>Writing</h3>
     <div class="row"><label for="len">Word length<small>Numerals: short = 1–2 digits, long = 4 digits</small></label>
       <select id="len">
         <option value="any">Any length</option>
@@ -151,16 +166,31 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--green)}
         <option value="upper">ALL CAPITALS</option>
         <option value="title">First letter big</option>
       </select></div>
-    <div class="row"><label for="trace">Show letters to trace<small>Turn off when they're ready to copy on their own (scoring gets a bit more forgiving)</small></label><input type="checkbox" id="trace"></div>
+    <div class="row"><label for="trace">Show letters to trace<small>Turn off when they're ready to copy on their own (scoring gets more forgiving)</small></label><input type="checkbox" id="trace"></div>
+    <div class="row"><label for="markers">Show start and finish dots<small>Green dot = start (numbered when a letter has more than one stroke), arrow = direction, red ring = finish. Handwriting Without Tears style.</small></label><input type="checkbox" id="markers"></div>
     <div class="row"><label for="strict">Scoring<small>How close to the letters the writing must stay</small></label>
       <select id="strict">
         <option value="easy">Easy</option>
         <option value="normal">Normal</option>
         <option value="hard">Hard</option>
       </select></div>
+    <h3>Math</h3>
+    <div class="row"><label for="mathLevel">Problems</label>
+      <select id="mathLevel">
+        <option value="one">1-digit warm-up</option>
+        <option value="two">2-digit</option>
+      </select></div>
+    <div class="row"><label for="mathOp">Type</label>
+      <select id="mathOp">
+        <option value="mix">Adding and subtracting</option>
+        <option value="add">Adding only</option>
+        <option value="sub">Subtracting only</option>
+      </select></div>
+    <div class="row"><label for="carry">Carrying and borrowing<small>Off: no column adds past 9 and no borrowing is needed</small></label><input type="checkbox" id="carry"></div>
+    <h3>Other</h3>
     <div class="row"><label for="penOnly">Stylus only<small>Ignore hand and finger touches (works with active styluses such as the S Pen)</small></label><input type="checkbox" id="penOnly"></div>
     <div class="row"><label for="autoSay">Say each new one out loud</label><input type="checkbox" id="autoSay"></div>
-    <div class="row" style="display:block"><label for="custom">My own words<small>Separate with commas or new lines. Shows up as the "My Words" theme. Short sentences work too.</small></label>
+    <div class="row" style="display:block"><label for="custom">My own words<small>Separate with commas or new lines. Shows up as the "My Words" category. Short sentences work too.</small></label>
       <textarea id="custom" placeholder="mom, dad, grandma"></textarea></div>
     <div class="end">
       <button id="resetStars">Reset stars</button>
@@ -169,6 +199,7 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--green)}
   </div>
 </div>
 
+<script src="glyphs.js"></script>
 <script>
 {
 const sp = s => s.split("|").map(x => { const [w, p] = x.split("~"); return [w.trim(), (p || "").trim()]; });
@@ -200,6 +231,7 @@ const THEMES = [
    words: sp("one~1️⃣|two~2️⃣|three~3️⃣|four~4️⃣|five~5️⃣|six~6️⃣|seven~7️⃣|eight~8️⃣|nine~9️⃣|ten~🔟|eleven~11|twelve~12|thirteen~13|fourteen~14|fifteen~15|sixteen~16|seventeen~17|eighteen~18|nineteen~19|twenty~20|thirty~30|forty~40|fifty~50|sixty~60|seventy~70|eighty~80|ninety~90|hundred~100|thousand~1000|zero~0"),
    sentences: ["I see three dogs.","I have two hands.","A dog has four legs.","Two and two make four.","I can count to ten.","A spider has eight legs."]},
   {id:"numerals", name:"Numerals", icon:"🔢", numerals:true},
+  {id:"math", name:"Math", icon:"➕", math:true},
   {id:"sight", name:"Sight Words", icon:"👀",
    words: sp("the|and|you|see|can|like|look|play|said|was|are|one|two|my|we|go|me|is|it|to|he|she|in|up|big|red|blue|come|here|not|for|with|have|they|what")},
   {id:"everyday", name:"Everyday", icon:"🏠",
@@ -209,6 +241,7 @@ const THEMES = [
 ];
 const byId = Object.fromEntries(THEMES.map(t => [t.id, t]));
 const COLORS = ["#1e286e","#dc323c","#2b7de9","#1f9d55","#8e44ad","#f07c00"];
+const G = window.GLYPHS, SPACE = window.GLYPH_SPACE, GAP = window.GLYPH_GAP;
 const $ = id => document.getElementById(id);
 const store = {
   get(k,d){try{const v=localStorage.getItem("wt_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
@@ -216,30 +249,48 @@ const store = {
 };
 const S = {
   theme: store.get("theme","mix"), mode: store.get("mode","words"), len: store.get("len","any"),
-  kase: store.get("kase","lower"), trace: store.get("trace",true), strict: store.get("strict","normal"),
-  penOnly: store.get("penOnly",false), autoSay: store.get("autoSay",false),
+  kase: store.get("kase","lower"), trace: store.get("trace",true), markers: store.get("markers",true),
+  strict: store.get("strict","normal"), mathLevel: store.get("mathLevel","two"), mathOp: store.get("mathOp","mix"),
+  carry: store.get("carry",false), penOnly: store.get("penOnly",false), autoSay: store.get("autoSay",false),
   custom: store.get("custom",""), stars: store.get("stars",0), color: store.get("color",COLORS[0])
 };
 if (!byId[S.theme]) S.theme = "mix";
 
-let cur = {w:"", p:"", t:null}, last = "", strokes = [], live = null, activeId = null, L = null, scored = null;
+let cur = {w:"", p:"", t:null}, last = "", strokes = [], live = null, activeId = null, L = null, scored = null, anim = null;
 
-const guide = $("guide"), pad = $("pad"), marks = $("marks");
-const gx = guide.getContext("2d"), px = pad.getContext("2d"), mx = marks.getContext("2d");
+const guide = $("guide"), animC = $("anim"), pad = $("pad"), marks = $("marks");
+const gx = guide.getContext("2d"), ax = animC.getContext("2d"), px = pad.getContext("2d"), mx = marks.getContext("2d");
 let W = 0, H = 0, DPR = 1;
 
 /* ---------- picking ---------- */
 const letters = w => w.replace(/[^A-Za-zÀ-ÿ]/g,"").length;
 const fitsLen = w => S.len==="any" || (S.len==="short" ? letters(w)<=4 : S.len==="medium" ? letters(w)>=5&&letters(w)<=7 : letters(w)>=8);
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 function customItems(){return S.custom.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean)}
 function numeral(){
-  const d = S.len==="short" ? 1+Math.floor(Math.random()*2) : S.len==="medium" ? 3 : S.len==="long" ? 4 : 1+Math.floor(Math.random()*4);
-  const lo = d===1 ? 0 : 10**(d-1);
-  return String(lo + Math.floor(Math.random()*(10**d - lo)));
+  const d = S.len==="short" ? rnd(1,2) : S.len==="medium" ? 3 : S.len==="long" ? 4 : rnd(1,4);
+  return String(d===1 ? rnd(0,9) : rnd(10**(d-1), 10**d - 1));
+}
+function mathProblem(){
+  const op = S.mathOp==="mix" ? (Math.random()<.5?"+":"-") : S.mathOp==="add" ? "+" : "-";
+  let a, b;
+  if (S.mathLevel==="one"){
+    a = rnd(0,9); b = rnd(0,9);
+    if (op==="+" && !S.carry) b = rnd(0, 9-a);
+    if (op==="-" && b>a) [a,b] = [b,a];
+  } else if (op==="+"){
+    if (S.carry){ a = rnd(10,99); b = rnd(10,99); }
+    else { const t1=rnd(1,8), t2=rnd(1,9-t1), o1=rnd(0,9), o2=rnd(0,9-o1); a=t1*10+o1; b=t2*10+o2; }
+  } else {
+    if (S.carry){ a = rnd(20,99); b = rnd(10,a); }
+    else { const t1=rnd(2,9), t2=rnd(1,t1), o1=rnd(0,9), o2=rnd(0,o1); a=t1*10+o1; b=t2*10+o2; }
+  }
+  const ans = op==="+" ? a+b : a-b;
+  return {a, b, op, ans};
 }
 function itemsFor(t, mode){
   if (t.id==="custom") return customItems().map(w=>({w, p:t.icon, t}));
-  if (t.numerals) return [{w:"#NUM", p:t.icon, t}];
+  if (t.numerals || t.math) return [{w:"#GEN", p:t.icon, t}];
   if (mode==="sentences" && t.sentences) return t.sentences.map(w=>({w, p:t.icon, t}));
   if (mode==="sentences") return [];
   return (t.words||[]).filter(([w])=>fitsLen(w)).map(([w,p])=>({w, p:p||t.icon, t}));
@@ -247,7 +298,7 @@ function itemsFor(t, mode){
 function pool(){
   const t = byId[S.theme];
   let items = [];
-  if (t.id==="mix") THEMES.forEach(x=>{ if(x.id!=="mix" && x.id!=="custom" && !x.numerals) items.push(...itemsFor(x,S.mode)); });
+  if (t.id==="mix") THEMES.forEach(x=>{ if(!["mix","custom"].includes(x.id) && !x.numerals && !x.math) items.push(...itemsFor(x,S.mode)); });
   else items = itemsFor(t, S.mode);
   if (!items.length && S.mode==="sentences") items = itemsFor(t,"words");
   if (!items.length && t.words) items = t.words.map(([w,p])=>({w,p:p||t.icon,t}));
@@ -259,18 +310,28 @@ function shown(w){
   if (S.kase==="title") return w.charAt(0).toUpperCase()+w.slice(1);
   return w;
 }
+function subLabel(){
+  const t = byId[S.theme];
+  if (t.math || t.numerals) return t.name;
+  return t.name + " · " + (S.mode==="sentences" && (t.sentences || t.id==="mix") ? "Sentences" : "Words");
+}
 function newItem(){
+  stopAnim();
   const p = pool(); let pick, tries = 0;
   do { pick = p[Math.floor(Math.random()*p.length)]; } while (p.length>1 && pick.w===last && ++tries<10);
-  cur = {...pick}; if (cur.w==="#NUM") cur.w = numeral();
-  last = pick.w;
+  cur = {...pick}; last = pick.w;
+  if (pick.t && pick.t.math){ cur.math = mathProblem(); const m = cur.math; cur.w = `${m.a} ${m.op==="+"?"+":"−"} ${m.b}`; cur.say = `${m.a} ${m.op==="+"?"plus":"minus"} ${m.b}`; }
+  else if (cur.w==="#GEN") cur.w = numeral();
   $("pic").textContent = cur.p;
-  const sw = shown(cur.w);
+  const sw = cur.math ? cur.w : shown(cur.w);
   $("word").textContent = sw;
   $("word").classList.toggle("long", sw.length > 12);
+  $("sub").textContent = subLabel();
+  $("spell").hidden = !!cur.math;
+  $("showMe").hidden = !!cur.math;
   strokes = []; hideResult(); relayout(); drawPad();
-  if (S.autoSay) say(cur.w);
-  $("themeBtn").textContent = byId[S.theme].icon;
+  if (S.autoSay) say(cur.say || cur.w);
+  $("themeBtn").innerHTML = `<span aria-hidden="true">${byId[S.theme].icon}</span>Category`;
 }
 
 /* ---------- speech ---------- */
@@ -279,70 +340,211 @@ function say(text, rate){try{speechSynthesis.cancel();speechSynthesis.speak(utte
 function spell(){
   try{
     speechSynthesis.cancel();
-    const isSentence = /\s/.test(cur.w.trim()) && cur.w.split(/\s+/).length>2;
+    const isSentence = cur.w.trim().split(/\s+/).length>2;
     if (isSentence) cur.w.split(/\s+/).forEach(w=>speechSynthesis.speak(utter(w,0.6)));
     else { [...cur.w].filter(c=>/\S/.test(c)).forEach(c=>speechSynthesis.speak(utter(c,0.7))); speechSynthesis.speak(utter(cur.w,0.8)); }
   }catch(e){}
 }
 
-/* ---------- layout (shared by guide drawing and scoring) ---------- */
-function bestSplit(words, n, wid){
+/* ---------- text layout with traced letters ---------- */
+const unitW = s => { let w = 0, n = 0; for (const ch of s){ if (ch===" ") { w += SPACE; continue; } w += (G[ch]?.w ?? .4); n++; } return w + Math.max(0,n-1)*GAP; };
+function bestSplit(words, n){
   if (n===1) return [words.join(" ")];
   let best=null, bestW=Infinity;
   const join=(a,b)=>words.slice(a,b).join(" ");
-  if (n===2){ for(let i=1;i<words.length;i++){const ls=[join(0,i),join(i,words.length)],m=Math.max(...ls.map(wid));if(m<bestW){bestW=m;best=ls}} }
-  else { for(let i=1;i<words.length-1;i++)for(let j=i+1;j<words.length;j++){const ls=[join(0,i),join(i,j),join(j,words.length)],m=Math.max(...ls.map(wid));if(m<bestW){bestW=m;best=ls}} }
+  const tryIt = ls => { const m=Math.max(...ls.map(unitW)); if(m<bestW){bestW=m;best=ls} };
+  if (n===2) for(let i=1;i<words.length;i++) tryIt([join(0,i),join(i,words.length)]);
+  else for(let i=1;i<words.length-1;i++) for(let j=i+1;j<words.length;j++) tryIt([join(0,i),join(i,j),join(j,words.length)]);
   return best;
 }
 function relayout(){
   if (!W) return;
+  if (cur.math) { layoutMath(); drawGuide(); return; }
   const text = shown(cur.w);
-  gx.font = "400 100px Andika, sans-serif";
-  const wid = s => gx.measureText(s).width/100;
-  const m = s => gx.measureText(s);
-  const asc = (m("Hhdlkbf").actualBoundingBoxAscent||75)/100, xh = (m("xzvw").actualBoundingBoxAscent||50)/100, dsc = (m("gjpqy").actualBoundingBoxDescent||25)/100;
   const words = text.split(/\s+/).filter(Boolean);
   if (!words.length){ L = null; drawGuide(); return; }
   let best = null;
   for (let n=1; n<=Math.min(3, words.length); n++){
-    const lines = bestSplit(words, n, wid);
-    const band = H/n;
-    let fs = band*0.86/(asc+dsc+0.12);
-    fs = Math.min(fs, H*0.55);
-    const maxw = Math.max(...lines.map(wid))*fs;
-    if (maxw > W*0.9) fs *= (W*0.9)/maxw;
-    if (!best || fs > best.fs*1.12) best = {fs, lines, band};
+    const lines = bestSplit(words, n), band = H/n;
+    let cap = Math.min(band*0.8/1.5, H*0.42);
+    const mw = Math.max(...lines.map(unitW));
+    cap = Math.min(cap, W*0.9/mw);
+    if (!best || cap > best.cap*1.12) best = {cap, lines, band};
   }
-  const {fs, lines, band} = best;
-  L = {fs, capH:asc*fs, xH:xh*fs, desc:dsc*fs, lines: lines.map((t,i)=>({t, base: i*band + band/2 + (asc*fs - dsc*fs)/2}))};
+  const {cap, lines, band} = best;
+  const out = {kind:"text", cap, lines:[], glyphs:[]};
+  lines.forEach((t,i)=>{
+    const base = i*band + band/2 + cap*0.275;
+    out.lines.push({base});
+    let x = (W - unitW(t)*cap)/2;
+    for (const ch of t){
+      if (ch===" "){ x += SPACE*cap; continue; }
+      const g = G[ch];
+      if (g) out.glyphs.push({g, x, base});
+      x += ((g?.w ?? .4) + GAP)*cap;
+    }
+  });
+  L = out;
   drawGuide();
+}
+const toXY = (gl, p) => [gl.x + p[0]*L.cap, gl.base - p[1]*L.cap];
+function tracePaths(){ const out=[]; for (const gl of L.glyphs) for (const s of gl.g.s) out.push(s.map(p=>toXY(gl,p))); return out; }
+function drawPaths(ctx, paths, width, color){
+  ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=width; ctx.strokeStyle=color; ctx.fillStyle=color;
+  for (const pts of paths){
+    if (pts.length===1){ ctx.beginPath(); ctx.arc(pts[0][0],pts[0][1],width*0.62,0,7); ctx.fill(); continue; }
+    ctx.beginPath(); ctx.moveTo(...pts[0]); for (let i=1;i<pts.length;i++) ctx.lineTo(...pts[i]); ctx.stroke();
+  }
+}
+const traceWidth = () => Math.max(10, L.cap*0.13);
+
+function drawLines(ctx, base, cap, x0, x1, noDesc){
+  const thin = cap < 70;
+  const line = (y,color,width,dash) => {ctx.beginPath();ctx.setLineDash(dash||[]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()};
+  line(base-cap,"#9fb3e8",thin?2:3);
+  line(base-cap/2,"#9fb3e8",thin?2:3,[14,12]);
+  line(base,"#dc323c",thin?3:4);
+  if (!noDesc) line(base+cap*0.45,"#d6def5",2);
+  ctx.setLineDash([]);
+}
+function drawMarkers(){
+  const r = Math.max(9, L.cap*0.065);
+  for (const gl of L.glyphs){
+    const many = gl.g.s.length > 1;
+    const paths = gl.g.s.map(s=>s.map(p=>toXY(gl,p)));
+    for (const pts of paths){
+      if (pts.length<2) continue;
+      const e = pts[pts.length-1];
+      gx.beginPath(); gx.arc(e[0],e[1],r*0.7,0,7); gx.lineWidth=Math.max(2.5,r*0.3); gx.strokeStyle="#dc323c"; gx.stroke();
+    }
+    const placed = [];
+    paths.forEach((pts,k)=>{
+      let total = 0; for (let i=1;i<pts.length;i++) total += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+      // where the start dot goes: nudge it along its own stroke if an earlier start dot sits on the same spot
+      let st = pts[0];
+      if (placed.some(q=>Math.hypot(q[0]-st[0],q[1]-st[1]) < r*1.8) && pts.length>1){
+        let d=0;
+        for (let i=1;i<pts.length;i++){ const sl=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); if (d+sl >= r*2.1){ const f=(r*2.1-d)/(sl||1); st=[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]; break; } d+=sl; }
+      }
+      placed.push(st);
+      if (pts.length>1 && total > r*3){
+        const target = Math.min(Math.max(r*2.6, L.cap*0.2) + (st===pts[0]?0:r*2.1), total*0.5);
+        let d=0, at=null, ang=0;
+        for (let i=1;i<pts.length;i++){
+          const sl = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+          if (d+sl >= target){ const f=(target-d)/(sl||1); at=[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]; ang=Math.atan2(pts[i][1]-pts[i-1][1], pts[i][0]-pts[i-1][0]); break; }
+          d+=sl;
+        }
+        if (at){
+          const s = r*0.95;
+          gx.save(); gx.translate(at[0],at[1]); gx.rotate(ang);
+          gx.beginPath(); gx.moveTo(s*0.9,0); gx.lineTo(-s*0.6,-s*0.75); gx.lineTo(-s*0.6,s*0.75); gx.closePath();
+          gx.fillStyle="#1f9d55"; gx.fill(); gx.restore();
+        }
+      }
+      gx.beginPath(); gx.arc(st[0],st[1],r,0,7); gx.fillStyle="#1f9d55"; gx.fill();
+      gx.lineWidth=2; gx.strokeStyle="#fff"; gx.stroke();
+      if (many){
+        gx.fillStyle="#fff"; gx.font=`700 ${Math.round(r*1.3)}px system-ui, sans-serif`;
+        gx.textAlign="center"; gx.textBaseline="middle"; gx.fillText(String(k+1), st[0], st[1]+r*0.05);
+      }
+    });
+  }
 }
 function drawGuide(){
   gx.clearRect(0,0,W,H);
   if (!L) return;
-  const pad8 = 24;
-  const line = (y,color,width,dash) => {gx.beginPath();gx.setLineDash(dash||[]);gx.strokeStyle=color;gx.lineWidth=width;gx.moveTo(pad8,y);gx.lineTo(W-pad8,y);gx.stroke()};
-  const thin = L.fs < 90;
-  for (const ln of L.lines){
-    line(ln.base-L.capH,"#9fb3e8",thin?2:3);
-    line(ln.base-L.xH,"#9fb3e8",thin?2:3,[14,12]);
-    line(ln.base,"#dc323c",thin?3:4);
-    line(ln.base+L.desc,"#d6def5",2);
-  }
-  gx.setLineDash([]);
+  if (L.kind==="math"){ drawMath(); return; }
+  for (const ln of L.lines) drawLines(gx, ln.base, L.cap, 24, W-24);
   if (S.trace){
-    gx.font = `400 ${L.fs}px Andika, sans-serif`;
-    gx.textAlign = "center"; gx.textBaseline = "alphabetic";
-    for (const ln of L.lines){
-      gx.fillStyle = "rgba(30,40,110,.13)"; gx.fillText(ln.t, W/2, ln.base);
-      gx.lineWidth = 2; gx.strokeStyle = "rgba(30,40,110,.28)"; gx.setLineDash([6,8]);
-      gx.strokeText(ln.t, W/2, ln.base); gx.setLineDash([]);
-    }
+    const paths = tracePaths();
+    drawPaths(gx, paths, traceWidth(), "rgba(30,40,110,.12)");
+    gx.setLineDash([Math.max(4,L.cap*0.035), Math.max(5,L.cap*0.05)]);
+    gx.lineCap="round"; gx.lineWidth=Math.max(2,L.cap*0.016); gx.strokeStyle="rgba(30,40,110,.35)";
+    for (const pts of paths){ if (pts.length<2) continue; gx.beginPath(); gx.moveTo(...pts[0]); for (let i=1;i<pts.length;i++) gx.lineTo(...pts[i]); gx.stroke(); }
+    gx.setLineDash([]);
+    if (S.markers) drawMarkers();
   }
 }
-function penWidth(){ return L ? Math.max(6, Math.min(20, L.fs*0.075)) : 10; }
+
+/* ---------- math layout ---------- */
+function layoutMath(){
+  const m = cur.math;
+  gx.font = "400 100px Andika, sans-serif";
+  const dwR = gx.measureText("0").width/100;
+  const fs = Math.min(H*0.92/3.8, W*0.94/(8.4*dwR));
+  const dw = dwR*fs, blockW = 4.4*dw, ansW = 3.6*dw;
+  const x0 = (W - blockW - ansW)/2, xr = x0 + blockW;
+  const top = (H - 3.8*fs)/2;
+  const y1 = top + fs*0.9, y2 = y1 + fs*1.05, bar = y2 + fs*0.28;
+  const boxT = bar + fs*0.38, boxB = boxT + fs*1.2;
+  L = {kind:"math", fs, dw, xr, y1, y2, bar, boxT, boxB, boxL: xr - 3.3*dw, boxR: xr + 0.3*dw, ansBase: boxB - fs*0.2, cap: fs*0.72, m};
+}
+function drawMath(){
+  const {fs, dw, xr, y1, y2, bar, boxT, boxB, boxL, boxR, ansBase, cap, m} = L;
+  gx.font = `400 ${fs}px Andika, sans-serif`; gx.fillStyle = "#1e286e"; gx.textBaseline = "alphabetic";
+  gx.textAlign = "right";
+  gx.fillText(String(m.a), xr, y1);
+  gx.fillText(String(m.b), xr, y2);
+  gx.textAlign = "center";
+  gx.fillText(m.op==="+" ? "+" : "−", xr - 3.7*dw, y2);
+  gx.lineCap = "round"; gx.lineWidth = Math.max(4, fs*0.05); gx.strokeStyle = "#1e286e";
+  gx.beginPath(); gx.moveTo(xr - 4.3*dw, bar); gx.lineTo(xr + 0.1*dw, bar); gx.stroke();
+  const rr = fs*0.12;
+  gx.beginPath(); gx.roundRect ? gx.roundRect(boxL, boxT, boxR-boxL, boxB-boxT, rr) : gx.rect(boxL, boxT, boxR-boxL, boxB-boxT);
+  gx.fillStyle = "#ffffff"; gx.fill();
+  gx.setLineDash([12,10]); gx.lineWidth = 3; gx.strokeStyle = "#2b7de9"; gx.stroke(); gx.setLineDash([]);
+  drawLines(gx, ansBase, cap, boxL+10, boxR-10, true);
+  gx.font = `700 ${Math.round(Math.max(14, fs*0.16))}px system-ui, sans-serif`; gx.fillStyle = "#2b7de9"; gx.textAlign = "left";
+  gx.fillText("Answer", boxL + 10, boxT - 8);
+}
+function showMathAnswer(){
+  const {fs, dw, xr, ansBase, m} = L;
+  mx.clearRect(0,0,W,H);
+  mx.font = `700 ${fs}px Andika, sans-serif`; mx.fillStyle = "#1f9d55"; mx.textAlign = "left"; mx.textBaseline = "alphabetic";
+  mx.fillText(String(m.ans), xr + 0.8*dw, ansBase);
+}
+
+/* ---------- show me (stroke animation) ---------- */
+function stopAnim(){ if (anim){ cancelAnimationFrame(anim.raf); clearTimeout(anim.to); anim = null; } ax.clearRect(0,0,W,H); }
+function showMe(){
+  if (!L || L.kind!=="text") return;
+  stopAnim();
+  const paths = tracePaths();
+  const speed = Math.max(260, L.cap*2.4), pause = 160, wid = Math.max(6, penWidth());
+  const lens = paths.map(p=>{ let d=0; for(let i=1;i<p.length;i++) d+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]); return d; });
+  const durs = lens.map(d=>Math.max(200, d/speed*1000));
+  let idx = 0, t0 = performance.now();
+  anim = {};
+  const frame = now => {
+    ax.clearRect(0,0,W,H);
+    drawPaths(ax, paths.slice(0,idx), wid, "#2b7de9");
+    if (idx < paths.length){
+      const pts = paths[idx], el = now - t0, dur = durs[idx];
+      const want = Math.min(1, el/dur) * lens[idx];
+      if (pts.length===1){ drawPaths(ax,[pts],wid,"#2b7de9"); }
+      else {
+        let d=0; const part=[pts[0]];
+        for (let i=1;i<pts.length;i++){
+          const sl = Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+          if (d+sl >= want){ const f=(want-d)/(sl||1); part.push([pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]); break; }
+          part.push(pts[i]); d+=sl;
+        }
+        drawPaths(ax,[part],wid,"#2b7de9");
+        const tip = part[part.length-1];
+        ax.beginPath(); ax.arc(tip[0],tip[1],wid*0.9,0,7); ax.fillStyle="#f07c00"; ax.fill();
+      }
+      if (el >= dur + pause){ idx++; t0 = now; }
+      anim.raf = requestAnimationFrame(frame);
+    } else {
+      anim.to = setTimeout(stopAnim, 1400);
+    }
+  };
+  anim.raf = requestAnimationFrame(frame);
+}
 
 /* ---------- drawing ---------- */
+function penWidth(){ return L ? Math.max(6, Math.min(20, L.cap*0.1)) : 10; }
 function widthAt(s,p){return s.w*(0.55+0.9*p.p)}
 function strokeOn(ctx,s,color,extra){
   ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=color; ctx.fillStyle=color;
@@ -358,9 +560,9 @@ function drawPad(){px.clearRect(0,0,W,H);strokes.forEach(s=>strokeOn(px,s,s.c));
 function size(){
   const r = $("board").getBoundingClientRect();
   DPR = Math.min(window.devicePixelRatio||1, 3); W = r.width; H = r.height;
-  for (const c of [guide,pad,marks]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
-  for (const c of [gx,px,mx]) c.setTransform(DPR,0,0,DPR,0,0);
-  relayout(); drawPad(); mx.clearRect(0,0,W,H);
+  for (const c of [guide,animC,pad,marks]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
+  for (const c of [gx,ax,px,mx]) c.setTransform(DPR,0,0,DPR,0,0);
+  stopAnim(); relayout(); drawPad(); mx.clearRect(0,0,W,H);
   if (scored) hideResult();
 }
 
@@ -373,7 +575,8 @@ pad.addEventListener("pointerdown", e=>{
   if (S.penOnly && e.pointerType==="touch") return;
   if (activeId!==null) return;
   e.preventDefault();
-  if (scored) hideResult();
+  stopAnim();
+  if (scored && !cur.math) hideResult();
   activeId = e.pointerId;
   try{pad.setPointerCapture(e.pointerId)}catch(err){}
   live = {c:S.color, w:penWidth(), pts:[pt(e)]};
@@ -402,23 +605,15 @@ pad.addEventListener("contextmenu", e=>e.preventDefault());
 /* ---------- scoring ---------- */
 const STRICT = {easy:1.45, normal:1, hard:0.7};
 function makeCanvas(k){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext("2d",{willReadFrequently:true});x.scale(k,k);return [c,x]}
-function textMask(x, extraStroke){
-  x.font = `400 ${L.fs}px Andika, sans-serif`; x.textAlign="center"; x.textBaseline="alphabetic";
-  x.fillStyle="#000"; x.strokeStyle="#000"; x.lineJoin="round"; x.lineWidth=extraStroke;
-  for (const ln of L.lines){ x.fillText(ln.t, W/2, ln.base); if (extraStroke>0) x.strokeText(ln.t, W/2, ln.base); }
-}
 const alphaOn = (d,i) => d[i*4+3] > 100;
 function score(){
   const k = 0.5, f = STRICT[S.strict]*(S.trace?1:1.7);
-  const pw = penWidth();
-  const tol = (L.fs*0.07 + pw*0.6)*f;
-  // 1. "inside" zone: letters fattened by the tolerance
-  const [zc, zx] = makeCanvas(k); textMask(zx, tol*2);
-  // 2. letter body to be covered
-  const [bc, bx] = makeCanvas(k); textMask(bx, 0);
-  // 3. child's ink, plain and fattened (for coverage)
+  const pw = penWidth(), tw = traceWidth(), paths = tracePaths();
+  const tol = (L.cap*0.1 + pw*0.6)*f;
+  const [zc, zx] = makeCanvas(k); drawPaths(zx, paths, tw + tol*2, "#000");
+  const [bc, bx] = makeCanvas(k); drawPaths(bx, paths, tw, "#000");
   const [ic, ix] = makeCanvas(k); strokes.forEach(s=>strokeOn(ix,s,"#000"));
-  const [fc, fx] = makeCanvas(k); strokes.forEach(s=>strokeOn(fx,s,"#000", L.fs*0.13*f));
+  const [fc, fx] = makeCanvas(k); strokes.forEach(s=>strokeOn(fx,s,"#000", L.cap*0.18*f));
   const Z = zx.getImageData(0,0,zc.width,zc.height).data, B = bx.getImageData(0,0,bc.width,bc.height).data;
   const I = ix.getImageData(0,0,ic.width,ic.height).data, F = fx.getImageData(0,0,fc.width,fc.height).data;
   let ink=0, inkIn=0, body=0, bodyHit=0;
@@ -428,14 +623,11 @@ function score(){
   }
   const inside = ink ? inkIn/ink : 0, cover = body ? bodyHit/body : 0;
   const pct = Math.round(100*Math.pow(inside*cover, 0.8));
-  // red marks: ink minus inside zone
   mx.clearRect(0,0,W,H);
   strokes.forEach(s=>strokeOn(mx,s,"#e0201f", 2));
   mx.globalCompositeOperation = "destination-out";
-  mx.save(); mx.font = `400 ${L.fs}px Andika, sans-serif`; mx.textAlign="center"; mx.textBaseline="alphabetic";
-  mx.lineJoin="round"; mx.lineWidth=tol*2; mx.fillStyle="#000"; mx.strokeStyle="#000";
-  for (const ln of L.lines){ mx.fillText(ln.t, W/2, ln.base); mx.strokeText(ln.t, W/2, ln.base); }
-  mx.restore(); mx.globalCompositeOperation = "source-over";
+  drawPaths(mx, paths, tw + tol*2, "#000");
+  mx.globalCompositeOperation = "source-over";
   return {pct, inside, cover, outside: ink - inkIn};
 }
 function rating(p){
@@ -445,25 +637,43 @@ function rating(p){
   if (p>=50) return "Not bad!";
   return "Keep trying!";
 }
-function showStars(){$("count").textContent = S.stars}
+function showStars(){document.querySelectorAll(".count").forEach(c=>c.textContent = S.stars)}
+function addStar(){ S.stars++; store.set("stars",S.stars); showStars(); }
 function hideResult(){ $("result").classList.remove("on"); mx.clearRect(0,0,W,H); scored = null; }
+function showButtons(...ids){ for (const id of ["again","goNext","notYet","gotIt"]) $(id).hidden = !ids.includes(id); }
 $("submit").onclick = ()=>{
-  if (!strokes.length){ say("Try writing it first!", 0.95); return; }
+  if (!strokes.length){ say(cur.math ? "Write your answer first!" : "Try writing it first!", 0.95); return; }
+  stopAnim();
+  const res = $("result");
+  res.classList.remove("pass","miss","math");
+  if (cur.math){
+    const m = cur.math; scored = {math:true};
+    showMathAnswer();
+    $("rTitle").textContent = `${m.a} ${m.op==="+"?"+":"−"} ${m.b} = ${m.ans}`;
+    $("rPct").textContent = "Does your answer match?";
+    $("rStar").style.visibility = "hidden"; $("legend").hidden = true;
+    showButtons("notYet","gotIt"); res.classList.add("math","on");
+    say(`${m.a} ${m.op==="+"?"plus":"minus"} ${m.b} equals ${m.ans}. Did you get it?`, 0.9);
+    return;
+  }
   const r = score(); scored = r;
   const pass = r.pct >= 50;
-  if (pass){ S.stars++; store.set("stars",S.stars); showStars(); }
-  const res = $("result");
+  if (pass) addStar();
   $("rTitle").textContent = rating(r.pct);
   $("rPct").textContent = r.pct + "% " + (pass ? "· you earned a star" : "· no star this time");
   $("rStar").style.visibility = pass ? "visible" : "hidden";
-  $("legend").style.display = r.outside > 3 ? "" : "none";
-  $("goNext").style.display = pass ? "" : "none";
-  res.classList.toggle("pass", pass); res.classList.toggle("miss", !pass);
-  res.classList.add("on");
+  $("legend").hidden = !(r.outside > 3);
+  showButtons(...(pass ? ["again","goNext"] : ["again"]));
+  res.classList.add(pass ? "pass" : "miss", "on");
   say(pass ? rating(r.pct) : "Keep trying! You can do it.", 0.95);
 };
 $("again").onclick = ()=>{ strokes=[]; drawPad(); hideResult(); };
 $("goNext").onclick = newItem;
+$("gotIt").onclick = ()=>{ addStar(); say("Great job!", 0.95); newItem(); };
+$("notYet").onclick = ()=>{
+  $("result").classList.remove("on"); scored = null;
+  say("That's OK! Try writing the right answer, then tap New one.", 0.95);
+};
 
 /* ---------- controls ---------- */
 $("colors").innerHTML = COLORS.map(c=>`<button class="dot" style="background:${c}" data-c="${c}" aria-label="Pen color" aria-pressed="${c===S.color}"></button>`).join("");
@@ -472,13 +682,14 @@ $("colors").addEventListener("click", e=>{
   S.color = b.dataset.c; store.set("color",S.color);
   document.querySelectorAll(".dot").forEach(d=>d.setAttribute("aria-pressed", d===b));
 });
-$("undo").onclick = ()=>{strokes.pop();drawPad();if(scored)hideResult()};
-$("clear").onclick = ()=>{strokes=[];drawPad();if(scored)hideResult()};
+$("undo").onclick = ()=>{strokes.pop();drawPad();if(scored && !scored.math)hideResult()};
+$("clear").onclick = ()=>{strokes=[];drawPad();if(scored)hideResult(); else if(cur.math) mx.clearRect(0,0,W,H)};
 $("next").onclick = newItem;
-$("hear").onclick = ()=>say(cur.w);
+$("hear").onclick = ()=>say(cur.say || cur.w);
 $("spell").onclick = spell;
+$("showMe").onclick = ()=>{ if (anim) stopAnim(); else showMe(); };
 
-/* theme picker */
+/* category picker */
 function renderTiles(){
   const hasCustom = customItems().length > 0;
   $("tiles").innerHTML = THEMES.filter(t=>t.id!=="custom"||hasCustom).map(t=>
@@ -498,19 +709,21 @@ $("themes").addEventListener("click", e=>{ if(e.target===$("themes")) $("closeTh
 
 /* settings */
 const set = $("settings");
+const KEYS = ["len","kase","trace","markers","strict","mathLevel","mathOp","carry","penOnly","autoSay","custom"];
+const ctl = {len:"len",kase:"caseSel",trace:"trace",markers:"markers",strict:"strict",mathLevel:"mathLevel",mathOp:"mathOp",carry:"carry",penOnly:"penOnly",autoSay:"autoSay",custom:"custom"};
+const readCtl = k => { const el=$(ctl[k]); return el.type==="checkbox" ? el.checked : el.value; };
 $("gear").onclick = ()=>{
-  $("len").value=S.len; $("caseSel").value=S.kase; $("trace").checked=S.trace; $("strict").value=S.strict;
-  $("penOnly").checked=S.penOnly; $("autoSay").checked=S.autoSay; $("custom").value=S.custom;
+  for (const k of KEYS){ const el=$(ctl[k]); if (el.type==="checkbox") el.checked=S[k]; else el.value=S[k]; }
   set.classList.add("open");
 };
 $("closeSet").onclick = ()=>{
-  const changed = $("len").value!==S.len || $("custom").value!==S.custom;
-  S.len=$("len").value; S.kase=$("caseSel").value; S.trace=$("trace").checked; S.strict=$("strict").value;
-  S.penOnly=$("penOnly").checked; S.autoSay=$("autoSay").checked; S.custom=$("custom").value;
+  const changed = ["len","custom","mathLevel","mathOp","carry"].some(k=>readCtl(k)!==S[k]);
+  for (const k of KEYS) S[k] = readCtl(k);
   if (S.theme==="custom" && !customItems().length) S.theme="mix";
-  for (const k of ["len","kase","trace","strict","penOnly","autoSay","custom","theme"]) store.set(k,S[k]);
+  for (const k of [...KEYS,"theme"]) store.set(k,S[k]);
   set.classList.remove("open");
-  if (changed) newItem(); else { const sw=shown(cur.w); $("word").textContent=sw; hideResult(); relayout(); }
+  if (changed) newItem();
+  else { if (!cur.math) $("word").textContent=shown(cur.w); hideResult(); relayout(); }
 };
 $("resetStars").onclick = ()=>{S.stars=0;store.set("stars",0);showStars()};
 set.addEventListener("click", e=>{if(e.target===set)$("closeSet").click()});
