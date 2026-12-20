@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Word Tracer</title>
-<meta name="claude:search" content="A handwriting practice app for young children. A random kid-friendly word appears with a picture, faint letters to trace and writing lines, and the child writes it with a stylus or finger. Buttons read the word aloud, spell it, undo, clear and award a star. Like a tracing worksheet or penmanship pad on a tablet.">
+<meta name="claude:search" content="A handwriting practice app for young children. A random word, number or short sentence from a chosen theme appears with faint letters to trace on writing lines, and the child writes it with a stylus or finger. Submit scores how well the tracing stayed inside the letters, marks the parts that went outside, and awards a star. Like a tracing worksheet or penmanship pad on a tablet.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffb81c">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @font-face{font-family:Andika;src:url(andika.woff2) format("woff2");font-display:block}
-:root{--sun:#ffb81c;--paper:#fff8e6;--ink:#1e286e;--red:#dc323c;--green:#1f9d55;--sky:#2b7de9;--line:#9fb3e8;color-scheme:light}
+:root{--sun:#ffb81c;--paper:#fff8e6;--ink:#1e286e;--red:#dc323c;--green:#1f9d55;--sky:#2b7de9;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--sun);color:var(--ink);font:18px/1.3 Andika,"Comic Sans MS",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
@@ -25,23 +25,26 @@ svg{width:28px;height:28px;flex:none}
 <body>
 
 <style>
-header{display:flex;align-items:center;gap:12px;padding:10px 14px}
-#card{flex:1;display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:8px 16px;box-shadow:0 4px 0 rgba(30,40,110,.25);min-height:72px}
-#pic{font-size:48px;line-height:1}
-#word{font-size:clamp(32px,6vw,52px);font-weight:700;letter-spacing:.04em}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px}
+#card{flex:1;display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:8px 14px;box-shadow:0 4px 0 rgba(30,40,110,.25);min-height:72px}
+#pic{font-size:44px;line-height:1}
+#word{font-size:clamp(28px,5.5vw,48px);font-weight:700;letter-spacing:.03em;line-height:1.1}
+#word.long{font-size:clamp(20px,3.2vw,30px);letter-spacing:0}
 #card .sp{flex:1}
-#stars{font-size:26px;font-weight:700;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 4px 0 rgba(30,40,110,.25);white-space:nowrap}
+#stars{font-size:24px;font-weight:700;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 4px 0 rgba(30,40,110,.25);white-space:nowrap}
 #stars b{color:#e8a200}
 .icon{padding:6px 14px}
+#themeBtn{font-size:30px;padding:6px 12px}
 </style>
 <header>
   <div id="card">
     <span id="pic" aria-hidden="true"></span>
     <span id="word"></span>
     <span class="sp"></span>
-    <button id="hear" class="icon" aria-label="Hear the word"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>Hear</button>
-    <button id="spell" class="icon" aria-label="Spell the word">A·B·C</button>
+    <button id="hear" class="icon" aria-label="Hear it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>Hear</button>
+    <button id="spell" class="icon" aria-label="Spell it">A·B·C</button>
   </div>
+  <button id="themeBtn" aria-label="Pick a theme"></button>
   <div id="stars" aria-live="polite"><b>★</b> <span id="count">0</span></div>
   <button id="gear" class="icon" aria-label="Grown-up settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -49,14 +52,32 @@ header{display:flex;align-items:center;gap:12px;padding:10px 14px}
 <style>
 main{position:relative;margin:0 14px;border-radius:24px;overflow:hidden;background:var(--paper);box-shadow:inset 0 0 0 4px rgba(30,40,110,.12)}
 main canvas{position:absolute;inset:0;width:100%;height:100%}
+#marks{pointer-events:none}
 #pad{touch-action:none;cursor:crosshair}
-#cheer{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(48px,10vw,110px);font-weight:700;color:var(--green);opacity:0;transform:scale(.6);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
-#cheer.on{opacity:1;transform:scale(1)}
+#result{position:fixed;z-index:4;left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));min-height:72px;transform:translateY(-20px);opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1);background:#fff;border-radius:22px;padding:8px 16px;box-shadow:0 4px 0 rgba(30,40,110,.25),0 10px 30px rgba(0,0,0,.15);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#result .grow{flex:1}
+#result.on{opacity:1;transform:none;pointer-events:auto}
+#rTitle{font-size:clamp(30px,5vw,46px);font-weight:700;line-height:1}
+#rPct{font-size:22px;color:#555}
+#rStar{font-size:40px;color:#e8a200}
+#result .btns{display:flex;gap:10px}
+#again{background:#f3f3f7}
+#goNext{background:var(--sky);color:#fff}
+#result.miss #rTitle{color:var(--sky)}
+#result.pass #rTitle{color:var(--green)}
+#legend{font-size:15px;color:#b0201f;font-weight:700}
 </style>
 <main id="board">
   <canvas id="guide" aria-hidden="true"></canvas>
   <canvas id="pad" aria-label="Writing area"></canvas>
-  <div id="cheer">Great job! ★</div>
+  <canvas id="marks" aria-hidden="true"></canvas>
+  <div id="result" role="status" aria-live="polite">
+    <span id="rStar" aria-hidden="true">★</span>
+    <div><div id="rTitle"></div><div id="rPct"></div></div>
+    <div id="legend">Red = outside the letters</div>
+    <span class="grow"></span>
+    <div class="btns"><button id="again">Try again</button><button id="goNext">Next ➜</button></div>
+  </div>
 </main>
 
 <style>
@@ -65,7 +86,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px
 .dot{width:48px;min-height:48px;padding:0;border-radius:50%;border:4px solid #fff}
 .dot[aria-pressed=true]{outline:4px solid var(--ink)}
 footer .sp{flex:1}
-#done{background:var(--green);color:#fff;font-size:22px;padding:6px 26px}
+#submit{background:var(--green);color:#fff;font-size:22px;padding:6px 28px}
 #next{background:var(--sky);color:#fff}
 </style>
 <footer>
@@ -73,49 +94,73 @@ footer .sp{flex:1}
   <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
   <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Clear</button>
   <span class="sp"></span>
-  <button id="next">New word<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  <button id="done">★ I did it!</button>
+  <button id="next">New one<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button id="submit">Submit</button>
 </footer>
 
 <style>
-#settings{position:fixed;inset:0;background:rgba(30,40,110,.45);display:none;place-items:center;padding:16px;z-index:5}
-#settings.open{display:grid}
-.panel{background:#fff;border-radius:24px;padding:20px 22px;width:min(560px,100%);max-height:100%;overflow:auto;font-family:system-ui,sans-serif;font-size:16px}
-.panel h2{margin:0 0 4px;font:700 26px Andika,system-ui,sans-serif}
-.panel p.note{margin:0 0 14px;color:#555}
+.sheet{position:fixed;inset:0;background:rgba(30,40,110,.45);display:none;place-items:center;padding:16px;z-index:5}
+.sheet.open{display:grid}
+.panel{background:#fff;border-radius:24px;padding:20px 22px;width:min(620px,100%);max-height:100%;overflow:auto}
+.panel h2{margin:0 0 10px;font:700 28px Andika,system-ui,sans-serif}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.modes button{background:#f3f3f7;box-shadow:none;font-size:22px}
+.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tiles button{flex-direction:column;min-height:104px;gap:4px;font-size:19px;background:#fff8e6;box-shadow:0 4px 0 rgba(30,40,110,.18)}
+.tiles button span{font-size:40px;line-height:1}
+.tiles button[aria-pressed=true]{outline:5px solid var(--green)}
+#setPanel{font-family:system-ui,sans-serif;font-size:16px}
+#setPanel p.note{margin:-6px 0 14px;color:#555}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #eee}
 .row label{font-weight:600}
 .row small{display:block;font-weight:400;color:#666}
 select,textarea{font:16px system-ui,sans-serif;border:2px solid #ccd;border-radius:12px;padding:8px 10px;min-height:44px}
 textarea{width:100%;min-height:90px;resize:vertical}
 input[type=checkbox]{width:28px;height:28px;accent-color:var(--green)}
-.panel .end{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.end{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 #resetStars{background:#f3f3f7;box-shadow:none}
-#closeSet{background:var(--green);color:#fff}
+#closeSet,#closeTheme{background:var(--green);color:#fff}
 </style>
-<div id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+<div id="themes" class="sheet" role="dialog" aria-modal="true" aria-labelledby="thTitle">
   <div class="panel">
+    <h2 id="thTitle">What do you want to write?</h2>
+    <div class="modes">
+      <button id="mWords" aria-pressed="true">Words</button>
+      <button id="mSent" aria-pressed="false">Sentences</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="end"><button id="closeTheme">Done</button></div>
+  </div>
+</div>
+
+<div id="settings" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="panel" id="setPanel">
     <h2 id="setTitle">Grown-up settings</h2>
     <p class="note">These are saved on this tablet.</p>
-    <div class="row"><label for="level">Words</label>
-      <select id="level">
-        <option value="short">Short words (cat, sun)</option>
-        <option value="medium">Medium words (frog, apple)</option>
-        <option value="long">Long words (rabbit, rocket)</option>
-        <option value="sight">Sight words (the, and)</option>
-        <option value="mix">Mix of everything</option>
-        <option value="custom">Only my own words</option>
+    <div class="row"><label for="len">Word length<small>Numerals: short = 1–2 digits, long = 4 digits</small></label>
+      <select id="len">
+        <option value="any">Any length</option>
+        <option value="short">Short (up to 4 letters)</option>
+        <option value="medium">Medium (5–7 letters)</option>
+        <option value="long">Long (8+ letters)</option>
       </select></div>
     <div class="row"><label for="caseSel">Letters</label>
       <select id="caseSel">
-        <option value="lower">lowercase</option>
-        <option value="upper">UPPERCASE</option>
+        <option value="lower">Normal (like a book)</option>
+        <option value="upper">ALL CAPITALS</option>
         <option value="title">First letter big</option>
       </select></div>
-    <div class="row"><label for="trace">Show letters to trace<small>Turn off when they're ready to copy on their own</small></label><input type="checkbox" id="trace"></div>
-    <div class="row"><label for="penOnly">Stylus only<small>Ignore hand and finger touches on the writing area (works with active styluses such as the S Pen)</small></label><input type="checkbox" id="penOnly"></div>
-    <div class="row"><label for="autoSay">Say each new word out loud</label><input type="checkbox" id="autoSay"></div>
-    <div class="row" style="display:block"><label for="custom">My own words<small>Separate with commas or new lines, e.g. names or this week's spelling words</small></label>
+    <div class="row"><label for="trace">Show letters to trace<small>Turn off when they're ready to copy on their own (scoring gets a bit more forgiving)</small></label><input type="checkbox" id="trace"></div>
+    <div class="row"><label for="strict">Scoring<small>How close to the letters the writing must stay</small></label>
+      <select id="strict">
+        <option value="easy">Easy</option>
+        <option value="normal">Normal</option>
+        <option value="hard">Hard</option>
+      </select></div>
+    <div class="row"><label for="penOnly">Stylus only<small>Ignore hand and finger touches (works with active styluses such as the S Pen)</small></label><input type="checkbox" id="penOnly"></div>
+    <div class="row"><label for="autoSay">Say each new one out loud</label><input type="checkbox" id="autoSay"></div>
+    <div class="row" style="display:block"><label for="custom">My own words<small>Separate with commas or new lines. Shows up as the "My Words" theme. Short sentences work too.</small></label>
       <textarea id="custom" placeholder="mom, dad, grandma"></textarea></div>
     <div class="end">
       <button id="resetStars">Reset stars</button>
@@ -126,12 +171,43 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--green)}
 
 <script>
 {
-const WORDS = {
-  short: [["cat","🐱"],["dog","🐶"],["sun","☀️"],["hat","🎩"],["bus","🚌"],["pig","🐷"],["cup","🥤"],["bed","🛏️"],["fox","🦊"],["egg","🥚"],["ant","🐜"],["bat","🦇"],["bee","🐝"],["car","🚗"],["cow","🐮"],["owl","🦉"],["map","🗺️"],["box","📦"],["bug","🐛"],["hen","🐔"],["van","🚐"],["web","🕸️"],["pie","🥧"],["toy","🧸"],["key","🔑"],["ram","🐏"],["jet","✈️"],["pan","🍳"],["log","🪵"],["mop","🧹"]],
-  medium: [["fish","🐟"],["frog","🐸"],["duck","🦆"],["star","⭐"],["moon","🌙"],["tree","🌳"],["cake","🎂"],["ball","⚽"],["boat","⛵"],["bird","🐦"],["book","📖"],["milk","🥛"],["kite","🪁"],["lion","🦁"],["bear","🐻"],["drum","🥁"],["rain","🌧️"],["snow","❄️"],["ship","🚢"],["corn","🌽"],["apple","🍎"],["house","🏠"],["train","🚆"],["horse","🐴"],["sheep","🐑"],["truck","🚚"],["clock","🕐"],["grape","🍇"],["smile","😊"],["plant","🌱"],["whale","🐳"],["zebra","🦓"],["robot","🤖"],["pizza","🍕"],["shell","🐚"]],
-  long: [["rabbit","🐰"],["turtle","🐢"],["monkey","🐵"],["banana","🍌"],["rocket","🚀"],["flower","🌸"],["pencil","✏️"],["orange","🍊"],["dragon","🐉"],["castle","🏰"],["rainbow","🌈"],["dinosaur","🦕"],["penguin","🐧"],["giraffe","🦒"],["octopus","🐙"],["balloon","🎈"],["sandwich","🥪"],["elephant","🐘"],["butterfly","🦋"],["sunflower","🌻"]],
-  sight: ["the","and","you","see","can","like","look","play","said","was","are","one","two","my","we","go","me","is","it","to","he","she","in","up","big","red","blue","come","here","not"].map(w=>[w,""])
-};
+const sp = s => s.split("|").map(x => { const [w, p] = x.split("~"); return [w.trim(), (p || "").trim()]; });
+
+const THEMES = [
+  {id:"mix", name:"Mix", icon:"🌟"},
+  {id:"animals", name:"Animals", icon:"🐾",
+   words: sp("cat~🐱|dog~🐶|pig~🐷|cow~🐮|fox~🦊|owl~🦉|bee~🐝|duck~🦆|frog~🐸|fish~🐟|bear~🐻|lion~🦁|goat~🐐|deer~🦌|wolf~🐺|shark~🦈|whale~🐳|zebra~🦓|horse~🐴|sheep~🐑|tiger~🐯|snake~🐍|mouse~🐭|rabbit~🐰|turtle~🐢|monkey~🐵|penguin~🐧|giraffe~🦒|octopus~🐙|elephant~🐘|butterfly~🦋|dinosaur~🦕|kangaroo~🦘|hamster~🐹|dolphin~🐬"),
+   sentences: ["The cat can nap.","I see a big bear.","The duck can swim.","A frog can jump.","The fox is red.","Look at the owl.","The pig is pink.","A shark has teeth.","The lion can roar."]},
+  {id:"colors", name:"Colors", icon:"🎨",
+   words: sp("red~🟥|blue~🟦|green~🟩|yellow~🟨|orange~🟧|purple~🟪|pink~🩷|brown~🟫|black~⬛|white~⬜|gray~🩶|gold~🥇|silver~🥈"),
+   sentences: ["The sun is yellow.","My hat is red.","The sky is blue.","The grass is green.","I like purple.","The snow is white.","A frog is green."]},
+  {id:"holidays", name:"Holidays", icon:"🎄",
+   words: sp("Christmas~🎄|Santa~🎅|snow~❄️|gift~🎁|tree~🎄|star~⭐|elf~🧝|sled~🛷|bell~🔔|reindeer~🦌|snowman~⛄|cookie~🍪|Halloween~🎃|pumpkin~🎃|ghost~👻|witch~🧙|candy~🍬|spider~🕷️|costume~🎭|Thanksgiving~🦃|turkey~🦃|pie~🥧|Easter~🐣|egg~🥚|bunny~🐰|Valentine~💝|heart~❤️|birthday~🎂|cake~🎂|party~🎉|balloon~🎈|fireworks~🎆|New Year~🎆|holiday~🎉"),
+   sentences: ["I see the tree.","Santa has a sled.","I like my gift.","The ghost says boo.","We eat pie.","Happy birthday to you.","The pumpkin is big.","I made a snowman."]},
+  {id:"cars", name:"Race Cars", icon:"🏎️",
+   words: sp("race car~🏎️|booster~⚡|track~🏁|loop~🔄|ramp|jump|speed~💨|fast~💨|turbo~💨|wheel~🛞|tire~🛞|engine~⚙️|crash~💥|flames~🔥|finish~🏁|racer~🏎️|trophy~🏆|garage|monster truck~🚚|pit stop~🔧|drift|launcher~🚀|stunt|race~🏁|win~🏆|car~🚗|truck~🚚"),
+   sentences: ["My car is fast.","The car goes in the loop.","Hit the booster!","The race car is red.","I won the race.","Go fast on the track.","The truck can jump."]},
+  {id:"pokemon", name:"Pokémon", icon:"⚡",
+   words: sp("Pikachu|Eevee|Cubone|Aron|Pichu|Charmander|Squirtle|Bulbasaur|Jigglypuff|Snorlax|Meowth|Psyduck|Togepi|Mew|Mewtwo|Lucario|Gengar|Charizard|Ditto|Magikarp|Piplup|Mudkip|Gible|Riolu|Lapras|Vulpix|Poké Ball|trainer|badge~🏅|evolve|battle|gym"),
+   sentences: ["I like Pikachu.","Cubone has a bone.","Aron is made of steel.","Eevee can evolve.","Throw the Poké Ball.","Pikachu is yellow.","Snorlax likes to nap."]},
+  {id:"minecraft", name:"Minecraft", icon:"⛏️",
+   words: sp("creeper|Chicken Jockey~🐔|zombie~🧟|skeleton~💀|diamond~💎|pickaxe~⛏️|sword~🗡️|axe~🪓|shield~🛡️|bow~🏹|torch~🔥|chest~📦|lava~🌋|cave|block~🧱|craft|mine~⛏️|Steve|Alex|Enderman|Ender Dragon~🐉|Nether~🔥|portal|villager|golem|redstone|emerald~💚|TNT~💥|potion~🧪|pig~🐷|cow~🐮|chicken~🐔|sheep~🐑|wolf~🐺|spider~🕷️|slime|bed~🛏️|cake~🎂"),
+   sentences: ["Look out for the creeper.","I found a diamond.","The Chicken Jockey is fast.","I mine with my pickaxe.","Build a big house.","The pig is pink.","Do not dig down."]},
+  {id:"states", name:"50 States", icon:"🗺️",
+   words: sp("Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming"),
+   sentences: ["Texas is very big.","Alaska is cold.","Hawaii has volcanoes.","Florida is warm.","California has big trees.","There are fifty states."]},
+  {id:"numwords", name:"Number Words", icon:"🔤",
+   words: sp("one~1️⃣|two~2️⃣|three~3️⃣|four~4️⃣|five~5️⃣|six~6️⃣|seven~7️⃣|eight~8️⃣|nine~9️⃣|ten~🔟|eleven~11|twelve~12|thirteen~13|fourteen~14|fifteen~15|sixteen~16|seventeen~17|eighteen~18|nineteen~19|twenty~20|thirty~30|forty~40|fifty~50|sixty~60|seventy~70|eighty~80|ninety~90|hundred~100|thousand~1000|zero~0"),
+   sentences: ["I see three dogs.","I have two hands.","A dog has four legs.","Two and two make four.","I can count to ten.","A spider has eight legs."]},
+  {id:"numerals", name:"Numerals", icon:"🔢", numerals:true},
+  {id:"sight", name:"Sight Words", icon:"👀",
+   words: sp("the|and|you|see|can|like|look|play|said|was|are|one|two|my|we|go|me|is|it|to|he|she|in|up|big|red|blue|come|here|not|for|with|have|they|what")},
+  {id:"everyday", name:"Everyday", icon:"🏠",
+   words: sp("cat~🐱|sun~☀️|hat~🎩|bus~🚌|cup~🥤|bed~🛏️|egg~🥚|car~🚗|box~📦|map~🗺️|key~🔑|toy~🧸|pie~🥧|jet~✈️|book~📖|milk~🥛|kite~🪁|ball~⚽|boat~⛵|cake~🎂|moon~🌙|tree~🌳|rain~🌧️|apple~🍎|house~🏠|train~🚆|clock~🕐|grape~🍇|pizza~🍕|robot~🤖|banana~🍌|rocket~🚀|flower~🌸|pencil~✏️|castle~🏰|rainbow~🌈|balloon~🎈|sandwich~🥪"),
+   sentences: ["I see a cat.","The dog can run.","I like the sun.","Look at the big bus.","We go to the park.","I can see a star.","The fish can swim."]},
+  {id:"custom", name:"My Words", icon:"✏️"}
+];
+const byId = Object.fromEntries(THEMES.map(t => [t.id, t]));
 const COLORS = ["#1e286e","#dc323c","#2b7de9","#1f9d55","#8e44ad","#f07c00"];
 const $ = id => document.getElementById(id);
 const store = {
@@ -139,103 +215,154 @@ const store = {
   set(k,v){try{localStorage.setItem("wt_"+k,JSON.stringify(v))}catch(e){}}
 };
 const S = {
-  level: store.get("level","short"), kase: store.get("kase","lower"), trace: store.get("trace",true),
+  theme: store.get("theme","mix"), mode: store.get("mode","words"), len: store.get("len","any"),
+  kase: store.get("kase","lower"), trace: store.get("trace",true), strict: store.get("strict","normal"),
   penOnly: store.get("penOnly",false), autoSay: store.get("autoSay",false),
   custom: store.get("custom",""), stars: store.get("stars",0), color: store.get("color",COLORS[0])
 };
-let current = ["",""], last = "", strokes = [], live = null, activeId = null;
+if (!byId[S.theme]) S.theme = "mix";
 
-const guide = $("guide"), pad = $("pad"), gx = guide.getContext("2d"), px = pad.getContext("2d");
+let cur = {w:"", p:"", t:null}, last = "", strokes = [], live = null, activeId = null, L = null, scored = null;
+
+const guide = $("guide"), pad = $("pad"), marks = $("marks");
+const gx = guide.getContext("2d"), px = pad.getContext("2d"), mx = marks.getContext("2d");
 let W = 0, H = 0, DPR = 1;
 
-function customList(){return S.custom.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean).map(w=>[w,""])}
+/* ---------- picking ---------- */
+const letters = w => w.replace(/[^A-Za-zÀ-ÿ]/g,"").length;
+const fitsLen = w => S.len==="any" || (S.len==="short" ? letters(w)<=4 : S.len==="medium" ? letters(w)>=5&&letters(w)<=7 : letters(w)>=8);
+function customItems(){return S.custom.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean)}
+function numeral(){
+  const d = S.len==="short" ? 1+Math.floor(Math.random()*2) : S.len==="medium" ? 3 : S.len==="long" ? 4 : 1+Math.floor(Math.random()*4);
+  const lo = d===1 ? 0 : 10**(d-1);
+  return String(lo + Math.floor(Math.random()*(10**d - lo)));
+}
+function itemsFor(t, mode){
+  if (t.id==="custom") return customItems().map(w=>({w, p:t.icon, t}));
+  if (t.numerals) return [{w:"#NUM", p:t.icon, t}];
+  if (mode==="sentences" && t.sentences) return t.sentences.map(w=>({w, p:t.icon, t}));
+  if (mode==="sentences") return [];
+  return (t.words||[]).filter(([w])=>fitsLen(w)).map(([w,p])=>({w, p:p||t.icon, t}));
+}
 function pool(){
-  if (S.level==="custom"){const c=customList();return c.length?c:WORDS.short}
-  if (S.level==="mix") return [...WORDS.short,...WORDS.medium,...WORDS.long,...WORDS.sight,...customList()];
-  return WORDS[S.level];
+  const t = byId[S.theme];
+  let items = [];
+  if (t.id==="mix") THEMES.forEach(x=>{ if(x.id!=="mix" && x.id!=="custom" && !x.numerals) items.push(...itemsFor(x,S.mode)); });
+  else items = itemsFor(t, S.mode);
+  if (!items.length && S.mode==="sentences") items = itemsFor(t,"words");
+  if (!items.length && t.words) items = t.words.map(([w,p])=>({w,p:p||t.icon,t}));
+  if (!items.length) items = byId.everyday.words.map(([w,p])=>({w,p,t:byId.everyday}));
+  return items;
 }
 function shown(w){
   if (S.kase==="upper") return w.toUpperCase();
-  if (S.kase==="title") return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
-  return w.toLowerCase();
+  if (S.kase==="title") return w.charAt(0).toUpperCase()+w.slice(1);
+  return w;
 }
-function newWord(){
+function newItem(){
   const p = pool(); let pick, tries = 0;
-  do { pick = p[Math.floor(Math.random()*p.length)]; } while (p.length>1 && pick[0]===last && ++tries<10);
-  current = pick; last = pick[0];
-  $("pic").textContent = pick[1];
-  $("word").textContent = shown(pick[0]);
-  strokes = []; drawPad(); drawGuide();
-  if (S.autoSay) say(pick[0]);
+  do { pick = p[Math.floor(Math.random()*p.length)]; } while (p.length>1 && pick.w===last && ++tries<10);
+  cur = {...pick}; if (cur.w==="#NUM") cur.w = numeral();
+  last = pick.w;
+  $("pic").textContent = cur.p;
+  const sw = shown(cur.w);
+  $("word").textContent = sw;
+  $("word").classList.toggle("long", sw.length > 12);
+  strokes = []; hideResult(); relayout(); drawPad();
+  if (S.autoSay) say(cur.w);
+  $("themeBtn").textContent = byId[S.theme].icon;
 }
 
-function say(text, rate){
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.rate = rate || 0.8; u.lang = "en-US";
-    speechSynthesis.speak(u);
-  }catch(e){}
-}
+/* ---------- speech ---------- */
+function utter(text, rate){const u=new SpeechSynthesisUtterance(text);u.rate=rate||0.8;u.lang="en-US";return u}
+function say(text, rate){try{speechSynthesis.cancel();speechSynthesis.speak(utter(text,rate))}catch(e){}}
 function spell(){
-  const letters = current[0].split("").filter(c=>/\S/.test(c));
   try{
     speechSynthesis.cancel();
-    letters.forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.rate=0.7;u.lang="en-US";speechSynthesis.speak(u)});
-    const u=new SpeechSynthesisUtterance(current[0]);u.rate=0.8;u.lang="en-US";speechSynthesis.speak(u);
+    const isSentence = /\s/.test(cur.w.trim()) && cur.w.split(/\s+/).length>2;
+    if (isSentence) cur.w.split(/\s+/).forEach(w=>speechSynthesis.speak(utter(w,0.6)));
+    else { [...cur.w].filter(c=>/\S/.test(c)).forEach(c=>speechSynthesis.speak(utter(c,0.7))); speechSynthesis.speak(utter(cur.w,0.8)); }
   }catch(e){}
 }
+
+/* ---------- layout (shared by guide drawing and scoring) ---------- */
+function bestSplit(words, n, wid){
+  if (n===1) return [words.join(" ")];
+  let best=null, bestW=Infinity;
+  const join=(a,b)=>words.slice(a,b).join(" ");
+  if (n===2){ for(let i=1;i<words.length;i++){const ls=[join(0,i),join(i,words.length)],m=Math.max(...ls.map(wid));if(m<bestW){bestW=m;best=ls}} }
+  else { for(let i=1;i<words.length-1;i++)for(let j=i+1;j<words.length;j++){const ls=[join(0,i),join(i,j),join(j,words.length)],m=Math.max(...ls.map(wid));if(m<bestW){bestW=m;best=ls}} }
+  return best;
+}
+function relayout(){
+  if (!W) return;
+  const text = shown(cur.w);
+  gx.font = "400 100px Andika, sans-serif";
+  const wid = s => gx.measureText(s).width/100;
+  const m = s => gx.measureText(s);
+  const asc = (m("Hhdlkbf").actualBoundingBoxAscent||75)/100, xh = (m("xzvw").actualBoundingBoxAscent||50)/100, dsc = (m("gjpqy").actualBoundingBoxDescent||25)/100;
+  const words = text.split(/\s+/).filter(Boolean);
+  if (!words.length){ L = null; drawGuide(); return; }
+  let best = null;
+  for (let n=1; n<=Math.min(3, words.length); n++){
+    const lines = bestSplit(words, n, wid);
+    const band = H/n;
+    let fs = band*0.86/(asc+dsc+0.12);
+    fs = Math.min(fs, H*0.55);
+    const maxw = Math.max(...lines.map(wid))*fs;
+    if (maxw > W*0.9) fs *= (W*0.9)/maxw;
+    if (!best || fs > best.fs*1.12) best = {fs, lines, band};
+  }
+  const {fs, lines, band} = best;
+  L = {fs, capH:asc*fs, xH:xh*fs, desc:dsc*fs, lines: lines.map((t,i)=>({t, base: i*band + band/2 + (asc*fs - dsc*fs)/2}))};
+  drawGuide();
+}
+function drawGuide(){
+  gx.clearRect(0,0,W,H);
+  if (!L) return;
+  const pad8 = 24;
+  const line = (y,color,width,dash) => {gx.beginPath();gx.setLineDash(dash||[]);gx.strokeStyle=color;gx.lineWidth=width;gx.moveTo(pad8,y);gx.lineTo(W-pad8,y);gx.stroke()};
+  const thin = L.fs < 90;
+  for (const ln of L.lines){
+    line(ln.base-L.capH,"#9fb3e8",thin?2:3);
+    line(ln.base-L.xH,"#9fb3e8",thin?2:3,[14,12]);
+    line(ln.base,"#dc323c",thin?3:4);
+    line(ln.base+L.desc,"#d6def5",2);
+  }
+  gx.setLineDash([]);
+  if (S.trace){
+    gx.font = `400 ${L.fs}px Andika, sans-serif`;
+    gx.textAlign = "center"; gx.textBaseline = "alphabetic";
+    for (const ln of L.lines){
+      gx.fillStyle = "rgba(30,40,110,.13)"; gx.fillText(ln.t, W/2, ln.base);
+      gx.lineWidth = 2; gx.strokeStyle = "rgba(30,40,110,.28)"; gx.setLineDash([6,8]);
+      gx.strokeText(ln.t, W/2, ln.base); gx.setLineDash([]);
+    }
+  }
+}
+function penWidth(){ return L ? Math.max(6, Math.min(20, L.fs*0.075)) : 10; }
+
+/* ---------- drawing ---------- */
+function widthAt(s,p){return s.w*(0.55+0.9*p.p)}
+function strokeOn(ctx,s,color,extra){
+  ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle=color; ctx.fillStyle=color;
+  if (s.pts.length===1){const p=s.pts[0];ctx.beginPath();ctx.arc(p.x*W,p.y*H,(widthAt(s,p)+(extra||0))/2,0,7);ctx.fill();return}
+  for (let i=1;i<s.pts.length;i++){
+    const a=s.pts[i-1], b=s.pts[i];
+    ctx.lineWidth = widthAt(s,b)+(extra||0);
+    ctx.beginPath(); ctx.moveTo(a.x*W,a.y*H); ctx.lineTo(b.x*W,b.y*H); ctx.stroke();
+  }
+}
+function drawPad(){px.clearRect(0,0,W,H);strokes.forEach(s=>strokeOn(px,s,s.c));if(live)strokeOn(px,live,live.c)}
 
 function size(){
   const r = $("board").getBoundingClientRect();
   DPR = Math.min(window.devicePixelRatio||1, 3); W = r.width; H = r.height;
-  for (const c of [guide,pad]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
-  gx.setTransform(DPR,0,0,DPR,0,0); px.setTransform(DPR,0,0,DPR,0,0);
-  drawGuide(); drawPad();
+  for (const c of [guide,pad,marks]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
+  for (const c of [gx,px,mx]) c.setTransform(DPR,0,0,DPR,0,0);
+  relayout(); drawPad(); mx.clearRect(0,0,W,H);
+  if (scored) hideResult();
 }
-
-function drawGuide(){
-  gx.clearRect(0,0,W,H);
-  if (!W) return;
-  const text = shown(current[0]);
-  // fit text: start from height, shrink to width
-  let fs = H*0.55;
-  gx.font = `400 ${fs}px Andika, sans-serif`;
-  const tw = gx.measureText(text).width;
-  if (tw > W*0.88) fs *= (W*0.88)/tw;
-  gx.font = `400 ${fs}px Andika, sans-serif`;
-  const m = s => gx.measureText(s);
-  const capH = Math.max(m("Hhdlkbf").actualBoundingBoxAscent||fs*0.75, 1);
-  const xH = m("xzvw").actualBoundingBoxAscent||fs*0.5;
-  const desc = m("gjpqy").actualBoundingBoxDescent||fs*0.25;
-  const base = H/2 + (capH - desc)/2;
-  const pad8 = 24;
-  const line = (y,color,width,dash) => {gx.beginPath();gx.setLineDash(dash||[]);gx.strokeStyle=color;gx.lineWidth=width;gx.moveTo(pad8,y);gx.lineTo(W-pad8,y);gx.stroke()};
-  line(base-capH,"#9fb3e8",3);
-  line(base-xH,"#9fb3e8",3,[14,12]);
-  line(base,"#dc323c",4);
-  line(base+desc,"#d6def5",2);
-  gx.setLineDash([]);
-  if (S.trace){
-    gx.fillStyle = "rgba(30,40,110,.13)";
-    gx.textAlign = "center"; gx.textBaseline = "alphabetic";
-    gx.fillText(text, W/2, base);
-    gx.lineWidth = 2; gx.strokeStyle = "rgba(30,40,110,.28)"; gx.setLineDash([6,8]);
-    gx.strokeText(text, W/2, base); gx.setLineDash([]);
-  }
-}
-
-function seg(ctx,s,a,b){
-  const w = s.w*(0.55+0.9*b.p);
-  ctx.lineWidth = w; ctx.strokeStyle = s.c;
-  ctx.beginPath(); ctx.moveTo(a.x*W,a.y*H); ctx.lineTo(b.x*W,b.y*H); ctx.stroke();
-}
-function drawStroke(s){
-  px.lineCap="round"; px.lineJoin="round";
-  if (s.pts.length===1){const p=s.pts[0];px.fillStyle=s.c;px.beginPath();px.arc(p.x*W,p.y*H,s.w*(0.55+0.9*p.p)/2,0,7);px.fill();return}
-  for (let i=1;i<s.pts.length;i++) seg(px,s,s.pts[i-1],s.pts[i]);
-}
-function drawPad(){px.clearRect(0,0,W,H);strokes.forEach(drawStroke);if(live)drawStroke(live)}
 
 function pt(e){
   const r = pad.getBoundingClientRect();
@@ -246,18 +373,21 @@ pad.addEventListener("pointerdown", e=>{
   if (S.penOnly && e.pointerType==="touch") return;
   if (activeId!==null) return;
   e.preventDefault();
+  if (scored) hideResult();
   activeId = e.pointerId;
   try{pad.setPointerCapture(e.pointerId)}catch(err){}
-  live = {c:S.color, w:Math.max(8, Math.min(W,H)*0.022), pts:[pt(e)]};
-  drawStroke(live);
+  live = {c:S.color, w:penWidth(), pts:[pt(e)]};
+  strokeOn(px,live,live.c);
 });
 pad.addEventListener("pointermove", e=>{
   if (e.pointerId!==activeId || !live) return;
   e.preventDefault();
-  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   for (const ce of (evs.length?evs:[e])){
     const p = pt(ce), prev = live.pts[live.pts.length-1];
-    live.pts.push(p); seg(px,live,prev,p);
+    live.pts.push(p);
+    px.lineCap="round"; px.strokeStyle=live.c; px.lineWidth=widthAt(live,p);
+    px.beginPath(); px.moveTo(prev.x*W,prev.y*H); px.lineTo(p.x*W,p.y*H); px.stroke();
   }
 });
 function endStroke(e){
@@ -269,49 +399,125 @@ pad.addEventListener("pointerup", endStroke);
 pad.addEventListener("pointercancel", endStroke);
 pad.addEventListener("contextmenu", e=>e.preventDefault());
 
-// colors
+/* ---------- scoring ---------- */
+const STRICT = {easy:1.45, normal:1, hard:0.7};
+function makeCanvas(k){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext("2d",{willReadFrequently:true});x.scale(k,k);return [c,x]}
+function textMask(x, extraStroke){
+  x.font = `400 ${L.fs}px Andika, sans-serif`; x.textAlign="center"; x.textBaseline="alphabetic";
+  x.fillStyle="#000"; x.strokeStyle="#000"; x.lineJoin="round"; x.lineWidth=extraStroke;
+  for (const ln of L.lines){ x.fillText(ln.t, W/2, ln.base); if (extraStroke>0) x.strokeText(ln.t, W/2, ln.base); }
+}
+const alphaOn = (d,i) => d[i*4+3] > 100;
+function score(){
+  const k = 0.5, f = STRICT[S.strict]*(S.trace?1:1.7);
+  const pw = penWidth();
+  const tol = (L.fs*0.07 + pw*0.6)*f;
+  // 1. "inside" zone: letters fattened by the tolerance
+  const [zc, zx] = makeCanvas(k); textMask(zx, tol*2);
+  // 2. letter body to be covered
+  const [bc, bx] = makeCanvas(k); textMask(bx, 0);
+  // 3. child's ink, plain and fattened (for coverage)
+  const [ic, ix] = makeCanvas(k); strokes.forEach(s=>strokeOn(ix,s,"#000"));
+  const [fc, fx] = makeCanvas(k); strokes.forEach(s=>strokeOn(fx,s,"#000", L.fs*0.13*f));
+  const Z = zx.getImageData(0,0,zc.width,zc.height).data, B = bx.getImageData(0,0,bc.width,bc.height).data;
+  const I = ix.getImageData(0,0,ic.width,ic.height).data, F = fx.getImageData(0,0,fc.width,fc.height).data;
+  let ink=0, inkIn=0, body=0, bodyHit=0;
+  for (let i=0, n=Z.length/4; i<n; i++){
+    if (alphaOn(I,i)){ ink++; if (alphaOn(Z,i)) inkIn++; }
+    if (alphaOn(B,i)){ body++; if (alphaOn(F,i)) bodyHit++; }
+  }
+  const inside = ink ? inkIn/ink : 0, cover = body ? bodyHit/body : 0;
+  const pct = Math.round(100*Math.pow(inside*cover, 0.8));
+  // red marks: ink minus inside zone
+  mx.clearRect(0,0,W,H);
+  strokes.forEach(s=>strokeOn(mx,s,"#e0201f", 2));
+  mx.globalCompositeOperation = "destination-out";
+  mx.save(); mx.font = `400 ${L.fs}px Andika, sans-serif`; mx.textAlign="center"; mx.textBaseline="alphabetic";
+  mx.lineJoin="round"; mx.lineWidth=tol*2; mx.fillStyle="#000"; mx.strokeStyle="#000";
+  for (const ln of L.lines){ mx.fillText(ln.t, W/2, ln.base); mx.strokeText(ln.t, W/2, ln.base); }
+  mx.restore(); mx.globalCompositeOperation = "source-over";
+  return {pct, inside, cover, outside: ink - inkIn};
+}
+function rating(p){
+  if (p>=90) return "Awesome!";
+  if (p>=80) return "Great!";
+  if (p>=70) return "Good!";
+  if (p>=50) return "Not bad!";
+  return "Keep trying!";
+}
+function showStars(){$("count").textContent = S.stars}
+function hideResult(){ $("result").classList.remove("on"); mx.clearRect(0,0,W,H); scored = null; }
+$("submit").onclick = ()=>{
+  if (!strokes.length){ say("Try writing it first!", 0.95); return; }
+  const r = score(); scored = r;
+  const pass = r.pct >= 50;
+  if (pass){ S.stars++; store.set("stars",S.stars); showStars(); }
+  const res = $("result");
+  $("rTitle").textContent = rating(r.pct);
+  $("rPct").textContent = r.pct + "% " + (pass ? "· you earned a star" : "· no star this time");
+  $("rStar").style.visibility = pass ? "visible" : "hidden";
+  $("legend").style.display = r.outside > 3 ? "" : "none";
+  $("goNext").style.display = pass ? "" : "none";
+  res.classList.toggle("pass", pass); res.classList.toggle("miss", !pass);
+  res.classList.add("on");
+  say(pass ? rating(r.pct) : "Keep trying! You can do it.", 0.95);
+};
+$("again").onclick = ()=>{ strokes=[]; drawPad(); hideResult(); };
+$("goNext").onclick = newItem;
+
+/* ---------- controls ---------- */
 $("colors").innerHTML = COLORS.map(c=>`<button class="dot" style="background:${c}" data-c="${c}" aria-label="Pen color" aria-pressed="${c===S.color}"></button>`).join("");
 $("colors").addEventListener("click", e=>{
   const b = e.target.closest(".dot"); if(!b) return;
   S.color = b.dataset.c; store.set("color",S.color);
   document.querySelectorAll(".dot").forEach(d=>d.setAttribute("aria-pressed", d===b));
 });
-
-$("undo").onclick = ()=>{strokes.pop();drawPad()};
-$("clear").onclick = ()=>{strokes=[];drawPad()};
-$("next").onclick = newWord;
-$("hear").onclick = ()=>say(current[0]);
+$("undo").onclick = ()=>{strokes.pop();drawPad();if(scored)hideResult()};
+$("clear").onclick = ()=>{strokes=[];drawPad();if(scored)hideResult()};
+$("next").onclick = newItem;
+$("hear").onclick = ()=>say(cur.w);
 $("spell").onclick = spell;
-function showStars(){$("count").textContent = S.stars}
-$("done").onclick = ()=>{
-  if (!strokes.length){say("Try writing the word first!",0.95);return}
-  S.stars++; store.set("stars",S.stars); showStars();
-  const c = $("cheer"); c.classList.add("on");
-  say(["Great job!","Awesome!","You did it!","Super writing!"][Math.floor(Math.random()*4)],0.95);
-  setTimeout(()=>{c.classList.remove("on");newWord()},1300);
-};
 
-// settings
+/* theme picker */
+function renderTiles(){
+  const hasCustom = customItems().length > 0;
+  $("tiles").innerHTML = THEMES.filter(t=>t.id!=="custom"||hasCustom).map(t=>
+    `<button data-t="${t.id}" aria-pressed="${t.id===S.theme}"><span aria-hidden="true">${t.icon}</span>${t.name}</button>`).join("");
+  $("mWords").setAttribute("aria-pressed", S.mode==="words");
+  $("mSent").setAttribute("aria-pressed", S.mode==="sentences");
+}
+$("themeBtn").onclick = ()=>{ renderTiles(); $("themes").classList.add("open"); };
+$("tiles").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-t]"); if(!b) return;
+  S.theme = b.dataset.t; store.set("theme",S.theme); renderTiles();
+});
+$("mWords").onclick = ()=>{S.mode="words";store.set("mode",S.mode);renderTiles()};
+$("mSent").onclick = ()=>{S.mode="sentences";store.set("mode",S.mode);renderTiles()};
+$("closeTheme").onclick = ()=>{ $("themes").classList.remove("open"); newItem(); };
+$("themes").addEventListener("click", e=>{ if(e.target===$("themes")) $("closeTheme").click(); });
+
+/* settings */
 const set = $("settings");
 $("gear").onclick = ()=>{
-  $("level").value=S.level; $("caseSel").value=S.kase; $("trace").checked=S.trace;
+  $("len").value=S.len; $("caseSel").value=S.kase; $("trace").checked=S.trace; $("strict").value=S.strict;
   $("penOnly").checked=S.penOnly; $("autoSay").checked=S.autoSay; $("custom").value=S.custom;
   set.classList.add("open");
 };
 $("closeSet").onclick = ()=>{
-  const changedWords = $("level").value!==S.level || $("custom").value!==S.custom;
-  S.level=$("level").value; S.kase=$("caseSel").value; S.trace=$("trace").checked;
+  const changed = $("len").value!==S.len || $("custom").value!==S.custom;
+  S.len=$("len").value; S.kase=$("caseSel").value; S.trace=$("trace").checked; S.strict=$("strict").value;
   S.penOnly=$("penOnly").checked; S.autoSay=$("autoSay").checked; S.custom=$("custom").value;
-  for (const k of ["level","kase","trace","penOnly","autoSay","custom"]) store.set(k,S[k]);
+  if (S.theme==="custom" && !customItems().length) S.theme="mix";
+  for (const k of ["len","kase","trace","strict","penOnly","autoSay","custom","theme"]) store.set(k,S[k]);
   set.classList.remove("open");
-  if (changedWords) newWord(); else {$("word").textContent=shown(current[0]);drawGuide()}
+  if (changed) newItem(); else { const sw=shown(cur.w); $("word").textContent=sw; hideResult(); relayout(); }
 };
 $("resetStars").onclick = ()=>{S.stars=0;store.set("stars",0);showStars()};
 set.addEventListener("click", e=>{if(e.target===set)$("closeSet").click()});
 
 new ResizeObserver(size).observe($("board"));
 showStars();
-const start = ()=>{newWord();size()};
+const start = ()=>{ size(); newItem(); };
 (document.fonts && document.fonts.load) ? document.fonts.load('40px Andika').then(start,start) : start();
 
 if ("serviceWorker" in navigator && location.protocol==="https:"){

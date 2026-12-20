@@ -1,5 +1,5 @@
 // Keeps Word Tracer working offline. Bump VERSION after changing any file.
-const VERSION = 'word-tracer-v1';
+const VERSION = 'word-tracer-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './andika.woff2',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 

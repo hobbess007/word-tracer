@@ -70,12 +70,17 @@ IF WORD TRACER IS NOT IN THE SAMSUNG KIDS APP LIST
 
 USING IT
 --------
-- A word and picture appear. Your child traces the faint letters.
-- Hear: reads the word aloud. A-B-C: spells it, then says it.
+- Theme button (top, next to the stars): pick Words or Sentences, then a
+  theme: Animals, Colors, Holidays, Race Cars, Pokemon, Minecraft,
+  50 States, Number Words, Numerals (up to 4 digits), Sight Words,
+  Everyday, Mix, or My Words.
+- Hear: reads it aloud. A-B-C: spells it, then says it.
 - Undo / Clear: erase the last line / everything.
-- I did it!: earns a star and moves to a new word.
-- Gear button = grown-up settings: word level, lowercase/UPPERCASE,
-  tracing on/off, your own words (names, spelling lists), auto-speak,
+- Submit: scores how well the writing stayed inside the letters and
+  covered them. 50%+ Not bad, 70%+ Good, 80%+ Great, 90%+ Awesome.
+  50% or more earns a star. Parts outside the letters turn red.
+- Gear button = grown-up settings: word length, letter case, tracing
+  on/off, scoring Easy/Normal/Hard, your own words, auto-speak,
   and "Stylus only".
 - "Stylus only" ignores palm and finger touches, but only works with
   an active stylus like the S Pen. A basic rubber-tip stylus counts
