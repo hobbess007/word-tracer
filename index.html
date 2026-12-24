@@ -37,8 +37,10 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .starbox b{color:#e8a200}
 .icon{padding:6px 14px}
 #themeBtn{padding:6px 14px}
-#themeBtn span{font-size:30px;line-height:1}
+#themeBtn span,#bookBtn span,#musicBtn span{font-size:30px;line-height:1}
+#musicBtn[aria-pressed=false]{opacity:.45}
 #stars2{display:none}
+@media (max-width:600px){header{flex-wrap:wrap}#card{flex-basis:100%}}
 @media (max-width:900px){#stars1{display:none}#stars2{display:block}#card{gap:8px;padding:8px 10px}#hear,#spell{padding:6px 10px}}
 </style>
 <header>
@@ -50,6 +52,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px}
     <button id="spell" class="icon" aria-label="Spell it">A·B·C</button>
   </div>
   <button id="themeBtn" aria-label="Change category"></button>
+  <button id="bookBtn" class="icon" aria-label="Sticker book"><span aria-hidden="true">📒</span></button>
   <div id="stars1" class="starbox" aria-live="polite"><b>★</b> <span class="count">0</span></div>
   <button id="gear" class="icon" aria-label="Grown-up settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
@@ -69,6 +72,10 @@ main canvas{position:absolute;inset:0;width:100%;height:100%}
 #again,#notYet{background:#f3f3f7}
 #goNext{background:var(--sky);color:#fff}
 #gotIt{background:var(--green);color:#fff}
+#nextRound{background:var(--sky);color:#fff}
+#rSticker{font-size:46px;line-height:1}
+#rSticker:not(:empty){animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
 #result.miss #rTitle{color:var(--sky)}
 #result.pass #rTitle,#result.math #rTitle{color:var(--green)}
 #legend{font-size:15px;color:#b0201f;font-weight:700}
@@ -81,11 +88,12 @@ main canvas{position:absolute;inset:0;width:100%;height:100%}
 </main>
 <div id="result" role="status" aria-live="polite">
   <span id="rStar" aria-hidden="true">★</span>
+  <span id="rSticker" aria-hidden="true"></span>
   <div><div id="rTitle"></div><div id="rPct"></div></div>
   <div id="legend">Red = outside the letters</div>
   <span class="grow"></span>
   <div class="btns">
-    <button id="again">Try again</button><button id="goNext">Next ➜</button>
+    <button id="again">Try again</button><button id="nextRound">Next round ➜</button><button id="goNext">Next ➜</button>
     <button id="notYet">Not yet</button><button id="gotIt">★ I got it!</button>
   </div>
 </div>
@@ -104,6 +112,7 @@ footer .sp{flex:1}
   <div class="colors" id="colors"></div>
   <button id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
   <button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Clear</button>
+  <button id="musicBtn" class="icon" aria-label="Music" hidden><span aria-hidden="true">🎵</span></button>
   <button id="showMe"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>Show me</button>
   <div id="stars2" class="starbox" aria-live="polite"><b>★</b> <span class="count">0</span></div>
   <span class="sp"></span>
@@ -123,6 +132,30 @@ footer .sp{flex:1}
 .tiles button{flex-direction:column;min-height:104px;gap:4px;font-size:19px;background:#fff8e6;box-shadow:0 4px 0 rgba(30,40,110,.18)}
 .tiles button span{font-size:40px;line-height:1}
 .tiles button[aria-pressed=true]{outline:5px solid var(--green)}
+.gh{margin:16px 0 8px;font:700 22px Andika,system-ui,sans-serif}
+#groups button{min-height:90px;font-size:17px}
+.bookPanel{width:min(760px,100%)}
+.bookPage{border-radius:20px;padding:16px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;aspect-ratio:4/3}
+.bookPage .slot{border-radius:50%;display:grid;place-items:center;font-size:clamp(34px,8vw,64px);line-height:1;background:rgba(255,255,255,.35)}
+.bookPage .slot.empty{border:4px dashed rgba(255,255,255,.75);background:none}
+.bookTitle{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700;margin:-4px 0 8px}
+#bookPrev,#bookNext{background:#f3f3f7;box-shadow:none;font-size:22px}
+#progPanel{font-family:system-ui,sans-serif;font-size:16px;width:min(760px,100%)}
+#progPanel h3{margin:18px 0 8px;font:700 18px system-ui,sans-serif;color:#6a6f94}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:#f6f7fb;border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font-size:30px;color:var(--ink)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:120px;padding-top:16px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:13px;color:#555}
+.bar i{display:block;width:100%;background:var(--sky);border-radius:6px 6px 0 0;min-height:2px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.lt{border-radius:10px;text-align:center;padding:4px 0;font:700 22px Andika,system-ui,sans-serif;background:#eef0f5;color:#9aa0b5}
+.lt small{display:block;font:600 11px system-ui,sans-serif}
+.lt.g{background:#d9f2e3;color:#13693a}.lt.y{background:#fff1c7;color:#8a6200}.lt.r{background:#fbd9db;color:#a3202a}
+.legendRow{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#555;margin-top:8px}
+#practiceTricky{background:var(--green);color:#fff;margin-top:10px}
+#resetProg,#openProg{background:#f3f3f7;box-shadow:none}
+#closeBook,#closeProg{background:var(--green);color:#fff}
 #setPanel{font-family:system-ui,sans-serif;font-size:16px}
 #setPanel p.note{margin:-6px 0 14px;color:#555}
 #setPanel h3{margin:18px 0 0;font:700 18px system-ui,sans-serif;color:#6a6f94}
@@ -140,10 +173,13 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--green);flex:none}
   <div class="panel">
     <h2 id="thTitle">Pick a category</h2>
     <div class="modes">
-      <button id="mWords" aria-pressed="true">Words</button>
-      <button id="mSent" aria-pressed="false">Sentences</button>
+      <button data-mode="words" aria-pressed="true">Words</button>
+      <button data-mode="sentences" aria-pressed="false">Sentences</button>
+      <button data-mode="listenW" aria-pressed="false">🎧 Listen: words</button>
+      <button data-mode="listenS" aria-pressed="false">🎧 Listen: sentences</button>
     </div>
     <div class="tiles" id="tiles"></div>
+    <div id="groupsBox" hidden><h3 class="gh">Which letters?</h3><div class="tiles" id="groups"></div></div>
     <div class="end"><button id="closeTheme">Done</button></div>
   </div>
 </div>
@@ -168,6 +204,14 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--green);flex:none}
       </select></div>
     <div class="row"><label for="trace">Show letters to trace<small>Turn off when they're ready to copy on their own (scoring gets more forgiving)</small></label><input type="checkbox" id="trace"></div>
     <div class="row"><label for="markers">Show start and finish dots<small>Green dot = start (numbered when a letter has more than one stroke), arrow = direction, red ring = finish. Handwriting Without Tears style.</small></label><input type="checkbox" id="markers"></div>
+    <div class="row"><label for="paper">Writing lines<small>Two lines matches the Handwriting Without Tears paper used at school</small></label>
+      <select id="paper">
+        <option value="hwt">Two lines (school style)</option>
+        <option value="classic">Four lines</option>
+      </select></div>
+    <div class="row"><label for="fade">Fade the guide<small>Each word is written 3 times: with the guide, with a faint guide, then with only the lines</small></label><input type="checkbox" id="fade"></div>
+    <div class="row"><label for="hints">Stroke helper<small>If a stroke starts in the wrong spot, goes the wrong way or comes out of order, an arrow shows the right way</small></label><input type="checkbox" id="hints"></div>
+    <div class="row"><label for="talk">Talk through the strokes<small>"Show me" says how to make each letter, like "Big line down, bounce up and around"</small></label><input type="checkbox" id="talk"></div>
     <div class="row"><label for="strict">Scoring<small>How close to the letters the writing must stay</small></label>
       <select id="strict">
         <option value="easy">Easy</option>
@@ -190,16 +234,38 @@ input[type=checkbox]{width:28px;height:28px;accent-color:var(--green);flex:none}
     <h3>Other</h3>
     <div class="row"><label for="penOnly">Stylus only<small>Ignore hand and finger touches (works with active styluses such as the S Pen)</small></label><input type="checkbox" id="penOnly"></div>
     <div class="row"><label for="autoSay">Say each new one out loud</label><input type="checkbox" id="autoSay"></div>
+    <div class="row"><label for="music">Background music</label><input type="checkbox" id="music"></div>
+    <div class="row"><label for="vol">Music volume</label><input type="range" id="vol" min="0.05" max="0.6" step="0.05" style="width:180px"></div>
     <div class="row" style="display:block"><label for="custom">My own words<small>Separate with commas or new lines. Shows up as the "My Words" category. Short sentences work too.</small></label>
       <textarea id="custom" placeholder="mom, dad, grandma"></textarea></div>
     <div class="end">
+      <button id="openProg">📈 Progress</button>
       <button id="resetStars">Reset stars</button>
       <button id="closeSet">Done</button>
     </div>
   </div>
 </div>
 
+<div id="book" class="sheet" role="dialog" aria-modal="true" aria-labelledby="bookH">
+  <div class="panel bookPanel">
+    <h2 id="bookH">My sticker book</h2>
+    <div class="bookTitle"><span id="bookName"></span><span id="bookNum"></span></div>
+    <div id="bookPage" class="bookPage"></div>
+    <div class="end"><button id="bookPrev" aria-label="Previous page">◀</button><button id="bookNext" aria-label="Next page">▶</button><button id="closeBook">Done</button></div>
+  </div>
+</div>
+
+<div id="progress" class="sheet" role="dialog" aria-modal="true" aria-labelledby="progH">
+  <div class="panel" id="progPanel">
+    <h2 id="progH">Progress</h2>
+    <div id="progBody"></div>
+    <div class="end"><button id="resetProg">Reset progress</button><button id="closeProg">Done</button></div>
+  </div>
+</div>
+
 <script src="glyphs.js"></script>
+<script src="cues.js"></script>
+<script src="voice.js"></script>
 <script>
 {
 const sp = s => s.split("|").map(x => { const [w, p] = x.split("~"); return [w.trim(), (p || "").trim()]; });
@@ -237,6 +303,7 @@ const THEMES = [
   {id:"everyday", name:"Everyday", icon:"🏠",
    words: sp("cat~🐱|sun~☀️|hat~🎩|bus~🚌|cup~🥤|bed~🛏️|egg~🥚|car~🚗|box~📦|map~🗺️|key~🔑|toy~🧸|pie~🥧|jet~✈️|book~📖|milk~🥛|kite~🪁|ball~⚽|boat~⛵|cake~🎂|moon~🌙|tree~🌳|rain~🌧️|apple~🍎|house~🏠|train~🚆|clock~🕐|grape~🍇|pizza~🍕|robot~🤖|banana~🍌|rocket~🚀|flower~🌸|pencil~✏️|castle~🏰|rainbow~🌈|balloon~🎈|sandwich~🥪"),
    sentences: ["I see a cat.","The dog can run.","I like the sun.","Look at the big bus.","We go to the park.","I can see a star.","The fish can swim."]},
+  {id:"letters", name:"Letters", icon:"✍️", letters:true},
   {id:"custom", name:"My Words", icon:"✏️"}
 ];
 const byId = Object.fromEntries(THEMES.map(t => [t.id, t]));
@@ -252,8 +319,14 @@ const S = {
   kase: store.get("kase","lower"), trace: store.get("trace",true), markers: store.get("markers",true),
   strict: store.get("strict","normal"), mathLevel: store.get("mathLevel","two"), mathOp: store.get("mathOp","mix"),
   carry: store.get("carry",false), penOnly: store.get("penOnly",false), autoSay: store.get("autoSay",false),
-  custom: store.get("custom",""), stars: store.get("stars",0), color: store.get("color",COLORS[0])
+  custom: store.get("custom",""), stars: store.get("stars",0), color: store.get("color",COLORS[0]),
+  paper: store.get("paper","hwt"), fade: store.get("fade",true), hints: store.get("hints",true), talk: store.get("talk",true),
+  music: store.get("music",true), vol: store.get("vol",0.2), group: store.get("group","magic"),
+  book: store.get("book",{pages:[[]]}), stats: store.get("stats",{days:{},letters:{}})
 };
+if (!["words","sentences","listenW","listenS"].includes(S.mode)) S.mode = "words";
+const isListen = () => S.mode==="listenW" || S.mode==="listenS";
+const baseMode = () => (S.mode==="sentences" || S.mode==="listenS") ? "sentences" : "words";
 if (!byId[S.theme]) S.theme = "mix";
 
 let cur = {w:"", p:"", t:null}, last = "", strokes = [], live = null, activeId = null, L = null, scored = null, anim = null;
@@ -288,7 +361,16 @@ function mathProblem(){
   const ans = op==="+" ? a+b : a-b;
   return {a, b, op, ans};
 }
+function trickyLetters(){
+  return Object.entries(S.stats.letters).filter(([c,v])=>v.n>=2 && v.avg<75 && G[c]).sort((a,b)=>a[1].avg-b[1].avg).slice(0,6).map(([c])=>c);
+}
+function groupLetters(){
+  const g = LETTER_GROUPS.find(x=>x.id===S.group) || LETTER_GROUPS[0];
+  if (g.id==="tricky"){ const t = trickyLetters(); return t.length ? t : LETTER_GROUPS[0].letters.split(" "); }
+  return g.letters.split(" ");
+}
 function itemsFor(t, mode){
+  if (t.letters) return groupLetters().map(c=>({w:`${c} ${c} ${c}`, say:c, p:t.icon, t, raw:true}));
   if (t.id==="custom") return customItems().map(w=>({w, p:t.icon, t}));
   if (t.numerals || t.math) return [{w:"#GEN", p:t.icon, t}];
   if (mode==="sentences" && t.sentences) return t.sentences.map(w=>({w, p:t.icon, t}));
@@ -298,48 +380,100 @@ function itemsFor(t, mode){
 function pool(){
   const t = byId[S.theme];
   let items = [];
-  if (t.id==="mix") THEMES.forEach(x=>{ if(!["mix","custom"].includes(x.id) && !x.numerals && !x.math) items.push(...itemsFor(x,S.mode)); });
-  else items = itemsFor(t, S.mode);
-  if (!items.length && S.mode==="sentences") items = itemsFor(t,"words");
+  if (t.id==="mix") THEMES.forEach(x=>{ if(!["mix","custom"].includes(x.id) && !x.numerals && !x.math && !x.letters) items.push(...itemsFor(x,baseMode())); });
+  else items = itemsFor(t, baseMode());
+  if (!items.length && baseMode()==="sentences") items = itemsFor(t,"words");
   if (!items.length && t.words) items = t.words.map(([w,p])=>({w,p:p||t.icon,t}));
   if (!items.length) items = byId.everyday.words.map(([w,p])=>({w,p,t:byId.everyday}));
   return items;
 }
 function shown(w){
+  if (cur.raw) return w;
   if (S.kase==="upper") return w.toUpperCase();
   if (S.kase==="title") return w.charAt(0).toUpperCase()+w.slice(1);
   return w;
 }
+function stages(){ if (cur.math) return 1; if (isListen()) return 2; return (S.fade && S.trace) ? 3 : 1; }
+function guideLevel(){
+  if (!S.trace || cur.math) return "none";
+  if (isListen()) return cur.stage===0 ? "full" : "none";
+  if (S.fade) return ["full","faint","none"][cur.stage] || "full";
+  return "full";
+}
 function subLabel(){
   const t = byId[S.theme];
   if (t.math || t.numerals) return t.name;
-  return t.name + " · " + (S.mode==="sentences" && (t.sentences || t.id==="mix") ? "Sentences" : "Words");
+  let s;
+  if (t.letters) s = t.name + " · " + ((LETTER_GROUPS.find(g=>g.id===S.group)||LETTER_GROUPS[0]).name);
+  else s = t.name + " · " + (baseMode()==="sentences" && (t.sentences || t.id==="mix") ? "Sentences" : "Words");
+  if (isListen()) s += " · " + (cur.stage===0 ? "Step 1: with the guide" : "Step 2: no guide");
+  else if (stages()>1) s += ` · Round ${cur.stage+1} of 3`;
+  return s;
+}
+function renderCard(){
+  const hide = isListen() && cur.stage===1 && !cur.revealed;
+  const sw = cur.math ? cur.w : shown(cur.w);
+  $("word").textContent = hide ? "Listen and write it!" : sw;
+  $("word").classList.toggle("long", hide || sw.length > 12);
+  $("pic").textContent = hide ? "🎧" : cur.p;
+  $("sub").textContent = subLabel();
+  $("spell").hidden = !!cur.math || hide || !!cur.raw;
+  $("showMe").hidden = !!cur.math || hide;
 }
 function newItem(){
   stopAnim();
   const p = pool(); let pick, tries = 0;
   do { pick = p[Math.floor(Math.random()*p.length)]; } while (p.length>1 && pick.w===last && ++tries<10);
-  cur = {...pick}; last = pick.w;
+  cur = {...pick, stage:0, revealed:false, done:{}, hinted:new Set(), hintCount:0}; last = pick.w;
   if (pick.t && pick.t.math){ cur.math = mathProblem(); const m = cur.math; cur.w = `${m.a} ${m.op==="+"?"+":"−"} ${m.b}`; cur.say = `${m.a} ${m.op==="+"?"plus":"minus"} ${m.b}`; }
   else if (cur.w==="#GEN") cur.w = numeral();
-  $("pic").textContent = cur.p;
-  const sw = cur.math ? cur.w : shown(cur.w);
-  $("word").textContent = sw;
-  $("word").classList.toggle("long", sw.length > 12);
-  $("sub").textContent = subLabel();
-  $("spell").hidden = !!cur.math;
-  $("showMe").hidden = !!cur.math;
-  strokes = []; hideResult(); relayout(); drawPad();
-  if (S.autoSay) say(cur.say || cur.w);
+  strokes = []; hideResult(); renderCard(); relayout(); drawPad();
+  if (isListen() && !cur.math) say("Listen, then write it.").then(ok=>{ if (ok) speak(cur.say || cur.w); });
+  else if (S.autoSay) say(cur.say || cur.w);
   $("themeBtn").innerHTML = `<span aria-hidden="true">${byId[S.theme].icon}</span>Category`;
 }
+function advanceStage(){
+  cur.stage++; cur.revealed = false; cur.done = {}; cur.hinted = new Set();
+  strokes = []; stopAnim(); hideResult(); renderCard(); relayout(); drawPad();
+  if (isListen()) say("Now write it without the guide!").then(ok=>{ if (ok) speak(cur.say || cur.w); });
+  else say(cur.stage===1 ? "Now try it a little fainter!" : "Now try it with just the lines!");
+}
 
-/* ---------- speech ---------- */
+/* ---------- speech: recorded warm voice clips, tablet voice for everything else ---------- */
+const CLIPS = window.VOICE_CLIPS || {};
+let clipAudio = null, voiceEnd = null;
 function utter(text, rate){const u=new SpeechSynthesisUtterance(text);u.rate=rate||0.8;u.lang="en-US";return u}
-function say(text, rate){try{speechSynthesis.cancel();speechSynthesis.speak(utter(text,rate))}catch(e){}}
+function stopVoice(){
+  try{speechSynthesis.cancel()}catch(e){}
+  if (clipAudio){ clipAudio.pause(); clipAudio = null; }
+  if (voiceEnd){ const f = voiceEnd; voiceEnd = null; f(false); }
+}
+// speak without interrupting; resolves true when finished, false when cut off
+function speak(text, rate){
+  return new Promise(res=>{
+    let settled = false;
+    const end = ok => { if (settled) return; settled = true; if (voiceEnd===end) voiceEnd = null; duck(false); res(ok); };
+    voiceEnd = end; duck(true);
+    const tts = () => {
+      try{
+        const u = utter(text, rate);
+        u.onend = () => end(true); u.onerror = () => end(false);
+        speechSynthesis.speak(u);
+        setTimeout(()=>end(true), 2500 + text.length*110);
+      }catch(e){ end(true); }
+    };
+    const f = CLIPS[text];
+    if (!f) return tts();
+    const a = new Audio("audio/voice/" + f); clipAudio = a;
+    a.onended = () => { if (clipAudio===a) clipAudio = null; end(true); };
+    a.onerror = () => { if (clipAudio===a){ clipAudio = null; tts(); } };
+    a.play().catch(()=>{ if (clipAudio===a){ clipAudio = null; tts(); } });
+  });
+}
+function say(text, rate){ stopVoice(); return speak(text, rate); }
 function spell(){
   try{
-    speechSynthesis.cancel();
+    stopVoice();
     const isSentence = cur.w.trim().split(/\s+/).length>2;
     if (isSentence) cur.w.split(/\s+/).forEach(w=>speechSynthesis.speak(utter(w,0.6)));
     else { [...cur.w].filter(c=>/\S/.test(c)).forEach(c=>speechSynthesis.speak(utter(c,0.7))); speechSynthesis.speak(utter(cur.w,0.8)); }
@@ -380,7 +514,7 @@ function relayout(){
     for (const ch of t){
       if (ch===" "){ x += SPACE*cap; continue; }
       const g = G[ch];
-      if (g) out.glyphs.push({g, x, base});
+      if (g) out.glyphs.push({g, x, base, ch, line:i});
       x += ((g?.w ?? .4) + GAP)*cap;
     }
   });
@@ -401,6 +535,14 @@ const traceWidth = () => Math.max(10, L.cap*0.13);
 function drawLines(ctx, base, cap, x0, x1, noDesc){
   const thin = cap < 70;
   const line = (y,color,width,dash) => {ctx.beginPath();ctx.setLineDash(dash||[]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()};
+  if (S.paper==="hwt"){
+    // school-style double lines: a baseline and a middle line; tall letters reach up past the middle line
+    ctx.fillStyle = "rgba(43,125,233,.06)"; ctx.fillRect(x0, base-cap/2, x1-x0, cap/2);
+    line(base-cap/2,"#7f9be0",thin?2:3);
+    line(base,"#1e286e",thin?3:4);
+    ctx.setLineDash([]);
+    return;
+  }
   line(base-cap,"#9fb3e8",thin?2:3);
   line(base-cap/2,"#9fb3e8",thin?2:3,[14,12]);
   line(base,"#dc323c",thin?3:4);
@@ -456,14 +598,16 @@ function drawGuide(){
   if (!L) return;
   if (L.kind==="math"){ drawMath(); return; }
   for (const ln of L.lines) drawLines(gx, ln.base, L.cap, 24, W-24);
-  if (S.trace){
+  const lvl = guideLevel();
+  if (lvl!=="none"){
+    const faint = lvl==="faint";
     const paths = tracePaths();
-    drawPaths(gx, paths, traceWidth(), "rgba(30,40,110,.12)");
+    drawPaths(gx, paths, traceWidth(), faint ? "rgba(30,40,110,.05)" : "rgba(30,40,110,.12)");
     gx.setLineDash([Math.max(4,L.cap*0.035), Math.max(5,L.cap*0.05)]);
-    gx.lineCap="round"; gx.lineWidth=Math.max(2,L.cap*0.016); gx.strokeStyle="rgba(30,40,110,.35)";
+    gx.lineCap="round"; gx.lineWidth=Math.max(2,L.cap*0.016); gx.strokeStyle=faint ? "rgba(30,40,110,.16)" : "rgba(30,40,110,.35)";
     for (const pts of paths){ if (pts.length<2) continue; gx.beginPath(); gx.moveTo(...pts[0]); for (let i=1;i<pts.length;i++) gx.lineTo(...pts[i]); gx.stroke(); }
     gx.setLineDash([]);
-    if (S.markers) drawMarkers();
+    if (S.markers && !faint) drawMarkers();
   }
 }
 
@@ -506,19 +650,31 @@ function showMathAnswer(){
 }
 
 /* ---------- show me (stroke animation) ---------- */
-function stopAnim(){ if (anim){ cancelAnimationFrame(anim.raf); clearTimeout(anim.to); anim = null; } ax.clearRect(0,0,W,H); }
+function stopAnim(){ if (anim){ cancelAnimationFrame(anim.raf); clearTimeout(anim.to); if (anim.talking) stopVoice(); anim = null; } ax.clearRect(0,0,W,H); }
 function showMe(){
   if (!L || L.kind!=="text") return;
   stopAnim();
-  const paths = tracePaths();
+  const paths = tracePaths(), gis = [];
+  L.glyphs.forEach((gl,gi)=>gl.g.s.forEach(()=>gis.push(gi)));
   const speed = Math.max(260, L.cap*2.4), pause = 160, wid = Math.max(6, penWidth());
+  let spokenGi = -1, waiting = false, talking = null;
   const lens = paths.map(p=>{ let d=0; for(let i=1;i<p.length;i++) d+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]); return d; });
   const durs = lens.map(d=>Math.max(200, d/speed*1000));
   let idx = 0, t0 = performance.now();
-  anim = {};
+  anim = {kind:"show"};
+  const me = anim;
   const frame = now => {
+    if (anim!==me) return;
     ax.clearRect(0,0,W,H);
     drawPaths(ax, paths.slice(0,idx), wid, "#2b7de9");
+    if (waiting){ anim.raf = requestAnimationFrame(frame); return; }
+    if (idx < paths.length && S.talk && gis[idx]!==spokenGi){
+      // say each letter's cue while it is drawn; wait for the words to finish before the next letter
+      if (talking){ waiting = true; talking.then(()=>{ talking = null; waiting = false; t0 = performance.now(); }); anim.raf = requestAnimationFrame(frame); return; }
+      spokenGi = gis[idx];
+      const cue = LETTER_CUES[L.glyphs[spokenGi].ch];
+      if (cue){ anim.talking = true; talking = say(cue, 0.9); t0 = now; }
+    }
     if (idx < paths.length){
       const pts = paths[idx], el = now - t0, dur = durs[idx];
       const want = Math.min(1, el/dur) * lens[idx];
@@ -575,7 +731,8 @@ pad.addEventListener("pointerdown", e=>{
   if (S.penOnly && e.pointerType==="touch") return;
   if (activeId!==null) return;
   e.preventDefault();
-  stopAnim();
+  startMusic();
+  if (anim && anim.kind!=="hint") stopAnim();
   if (scored && !cur.math) hideResult();
   activeId = e.pointerId;
   try{pad.setPointerCapture(e.pointerId)}catch(err){}
@@ -596,7 +753,88 @@ pad.addEventListener("pointermove", e=>{
 function endStroke(e){
   if (e.pointerId!==activeId) return;
   activeId = null;
-  if (live){strokes.push(live);live=null;drawPad()}
+  if (live){ const s = live; strokes.push(live); live=null; drawPad(); checkStroke(s); }
+}
+
+/* ---------- stroke helper: right start, right direction, right order ---------- */
+const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+const pathLen = p => { let d=0; for (let i=1;i<p.length;i++) d+=dist(p[i],p[i-1]); return d; };
+const area = p => { let a=0; for (let i=0;i<p.length;i++){ const q=p[i], r=p[(i+1)%p.length]; a += q[0]*r[1]-r[0]*q[1]; } return a/2; };
+function distToPath(q, pts){
+  let best = Infinity;
+  for (let i=1;i<pts.length;i++){
+    const a=pts[i-1], b=pts[i], dx=b[0]-a[0], dy=b[1]-a[1], l2=dx*dx+dy*dy||1;
+    const t=Math.max(0,Math.min(1,((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l2));
+    best = Math.min(best, Math.hypot(q[0]-a[0]-t*dx, q[1]-a[1]-t*dy));
+  }
+  return best;
+}
+function checkStroke(s){
+  if (!S.hints || cur.math || !L || L.kind!=="text" || guideLevel()==="none" || cur.hintCount>=3) return;
+  const d = s.pts.map(p=>[p.x*W, p.y*H]), len = pathLen(d), cap = L.cap;
+  if (len < cap*0.15) return;
+  const step = Math.max(1, Math.floor(d.length/24)), samp = d.filter((_,i)=>i%step===0);
+  let best = null;
+  L.glyphs.forEach((gl,gi)=>gl.g.s.forEach((st,si)=>{
+    if (st.length<2) return;
+    const pts = st.map(p=>toXY(gl,p));
+    const m = samp.reduce((a,q)=>a+distToPath(q,pts),0)/samp.length;
+    if (!best || m<best.m) best = {m, gi, si, pts};
+  }));
+  if (!best || best.m > cap*0.16) return;
+  const done = cur.done[best.gi] || (cur.done[best.gi] = new Set());
+  const E0 = best.pts[0], E1 = best.pts[best.pts.length-1], D0 = d[0], D1 = d[d.length-1];
+  const whole = len >= pathLen(best.pts)*0.5;
+  let problem = null, show = best;
+  if (whole){
+    if (dist(E0,E1) < cap*0.2){
+      const ea = area(best.pts), da = area(d);
+      if (Math.sign(ea)!==Math.sign(da) && Math.abs(da) > cap*cap*0.01) problem = "reverse";
+      else if (dist(D0,E0) > cap*0.3) problem = "start";
+    } else if (dist(D0,E1)+dist(D1,E0) < dist(D0,E0)+dist(D1,E1) - cap*0.1) problem = "reverse";
+    else if (dist(D0,E0) > cap*0.3) problem = "start";
+  }
+  if (!problem){
+    const gl = L.glyphs[best.gi];
+    const first = gl.g.s.findIndex((st,k)=>k<best.si && st.length>1 && !done.has(k));
+    if (first>=0){ problem = "order"; show = {gi:best.gi, si:first, pts:gl.g.s[first].map(p=>toXY(gl,p))}; }
+  }
+  done.add(best.si);
+  if (!problem) return;
+  const key = show.gi+":"+show.si+":"+problem;
+  if (cur.hinted.has(key)) return;
+  cur.hinted.add(key); cur.hintCount++;
+  noteHint(L.glyphs[show.gi].ch);
+  say(problem==="reverse" ? "Try going the other way." : problem==="order" ? "Do stroke number one first." : "Start at the green dot.");
+  showHint(show.pts);
+}
+function showHint(pts){
+  stopAnim();
+  const total = pathLen(pts), dur = Math.max(700, total/Math.max(220, L.cap*2)*1000), r = Math.max(9, L.cap*0.07);
+  let t0 = performance.now(), loops = 0;
+  anim = {kind:"hint"}; const me = anim;
+  const frame = now => {
+    if (anim!==me) return;
+    ax.clearRect(0,0,W,H);
+    drawPaths(ax, [pts], Math.max(10, L.cap*0.12), "rgba(240,124,0,.28)");
+    const pulse = 1 + 0.25*Math.sin(now/120);
+    ax.beginPath(); ax.arc(pts[0][0], pts[0][1], r*1.3*pulse, 0, 7); ax.fillStyle="#1f9d55"; ax.fill();
+    const want = Math.min(1, (now-t0)/dur) * total;
+    let dd = 0, at = pts[0], ang = 0;
+    for (let i=1;i<pts.length;i++){
+      const sl = dist(pts[i],pts[i-1]); ang = Math.atan2(pts[i][1]-pts[i-1][1], pts[i][0]-pts[i-1][0]);
+      if (dd+sl >= want){ const f=(want-dd)/(sl||1); at=[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f, pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]; break; }
+      dd += sl; at = pts[i];
+    }
+    const a = r*1.6;
+    ax.save(); ax.translate(at[0],at[1]); ax.rotate(ang);
+    ax.beginPath(); ax.moveTo(a,0); ax.lineTo(-a*0.7,-a*0.8); ax.lineTo(-a*0.7,a*0.8); ax.closePath();
+    ax.fillStyle="#f07c00"; ax.fill(); ax.lineWidth=3; ax.strokeStyle="#fff"; ax.stroke(); ax.restore();
+    if (now-t0 > dur+350){ t0 = now; loops++; }
+    if (loops < 2) anim.raf = requestAnimationFrame(frame);
+    else anim.to = setTimeout(()=>{ if (anim===me) stopAnim(); }, 200);
+  };
+  anim.raf = requestAnimationFrame(frame);
 }
 pad.addEventListener("pointerup", endStroke);
 pad.addEventListener("pointercancel", endStroke);
@@ -606,14 +844,35 @@ pad.addEventListener("contextmenu", e=>e.preventDefault());
 const STRICT = {easy:1.45, normal:1, hard:0.7};
 function makeCanvas(k){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext("2d",{willReadFrequently:true});x.scale(k,k);return [c,x]}
 const alphaOn = (d,i) => d[i*4+3] > 100;
+// With no guide, he may write a bit left/right or wider/narrower than the hidden letters.
+// Slide and stretch each line of his writing sideways to line up before scoring.
+function fitStrokes(){
+  const lines = L.lines.map(()=>({e0:Infinity, e1:-Infinity, i0:Infinity, i1:-Infinity, idx:[]}));
+  for (const gl of L.glyphs) for (const st of gl.g.s) for (const p of st){ const x = gl.x + p[0]*L.cap, ln = lines[gl.line]; ln.e0 = Math.min(ln.e0,x); ln.e1 = Math.max(ln.e1,x); }
+  strokes.forEach((s,si)=>{
+    const my = s.pts.reduce((a,p)=>a+p.y*H,0)/s.pts.length;
+    let bi = 0; L.lines.forEach((ln,i)=>{ if (Math.abs(my-(ln.base-L.cap*0.4)) < Math.abs(my-(L.lines[bi].base-L.cap*0.4))) bi = i; });
+    const ln = lines[bi]; ln.idx.push(si);
+    for (const p of s.pts){ ln.i0 = Math.min(ln.i0,p.x*W); ln.i1 = Math.max(ln.i1,p.x*W); }
+  });
+  const out = strokes.map(s=>s);
+  lines.forEach(ln=>{
+    if (!ln.idx.length || ln.e0===Infinity){ ln.sx = 1; ln.ic = ln.ec = 0; return; }
+    ln.sx = Math.max(0.65, Math.min(1.6, (ln.e1-ln.e0)/Math.max(1, ln.i1-ln.i0)));
+    ln.ic = (ln.i0+ln.i1)/2; ln.ec = (ln.e0+ln.e1)/2;
+    for (const si of ln.idx){ const s = strokes[si]; out[si] = {...s, pts: s.pts.map(p=>({...p, x:(ln.ec + (p.x*W-ln.ic)*ln.sx)/W}))}; }
+  });
+  return {strokes: out, lines};
+}
 function score(){
-  const k = 0.5, f = STRICT[S.strict]*(S.trace?1:1.7);
+  const k = 0.5, lvl = guideLevel(), f = STRICT[S.strict]*(lvl==="full"?1:lvl==="faint"?1.3:1.7);
   const pw = penWidth(), tw = traceWidth(), paths = tracePaths();
   const tol = (L.cap*0.1 + pw*0.6)*f;
+  const fit = lvl==="none" ? fitStrokes() : null, sc = fit ? fit.strokes : strokes;
   const [zc, zx] = makeCanvas(k); drawPaths(zx, paths, tw + tol*2, "#000");
   const [bc, bx] = makeCanvas(k); drawPaths(bx, paths, tw, "#000");
-  const [ic, ix] = makeCanvas(k); strokes.forEach(s=>strokeOn(ix,s,"#000"));
-  const [fc, fx] = makeCanvas(k); strokes.forEach(s=>strokeOn(fx,s,"#000", L.cap*0.18*f));
+  const [ic, ix] = makeCanvas(k); sc.forEach(s=>strokeOn(ix,s,"#000"));
+  const [fc, fx] = makeCanvas(k); sc.forEach(s=>strokeOn(fx,s,"#000", L.cap*0.18*f));
   const Z = zx.getImageData(0,0,zc.width,zc.height).data, B = bx.getImageData(0,0,bc.width,bc.height).data;
   const I = ix.getImageData(0,0,ic.width,ic.height).data, F = fx.getImageData(0,0,fc.width,fc.height).data;
   let ink=0, inkIn=0, body=0, bodyHit=0;
@@ -623,12 +882,33 @@ function score(){
   }
   const inside = ink ? inkIn/ink : 0, cover = body ? bodyHit/body : 0;
   const pct = Math.round(100*Math.pow(inside*cover, 0.8));
+  // each letter's own score, for the progress page
+  const cw = zc.width, ch = zc.height, pad = (tw/2 + tol)*k;
+  for (const gl of L.glyphs){
+    if (!/[A-Za-z0-9]/.test(gl.ch)) continue;
+    const pts = gl.g.s.flat().map(p=>toXY(gl,p));
+    const x0 = Math.max(0, Math.floor(Math.min(...pts.map(p=>p[0]))*k - pad)), x1 = Math.min(cw-1, Math.ceil(Math.max(...pts.map(p=>p[0]))*k + pad));
+    const y0 = Math.max(0, Math.floor(Math.min(...pts.map(p=>p[1]))*k - pad)), y1 = Math.min(ch-1, Math.ceil(Math.max(...pts.map(p=>p[1]))*k + pad));
+    let a=0, ai=0, b=0, bh=0;
+    for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++){ const i = y*cw+x;
+      if (alphaOn(I,i)){ a++; if (alphaOn(Z,i)) ai++; }
+      if (alphaOn(B,i)){ b++; if (alphaOn(F,i)) bh++; } }
+    if (b) noteLetter(gl.ch, Math.round(100*Math.pow((a?ai/a:0)*(bh/b), 0.8)));
+  }
+  store.set("stats", S.stats);
   mx.clearRect(0,0,W,H);
-  strokes.forEach(s=>strokeOn(mx,s,"#e0201f", 2));
-  mx.globalCompositeOperation = "destination-out";
-  drawPaths(mx, paths, tw + tol*2, "#000");
-  mx.globalCompositeOperation = "source-over";
-  return {pct, inside, cover, outside: ink - inkIn};
+  if (fit){
+    // no guide: show the letters he was aiming for, lined up over his writing
+    const shifted = [];
+    for (const gl of L.glyphs){ const ln = fit.lines[gl.line]; for (const st of gl.g.s) shifted.push(st.map(p=>{ const [x,y] = toXY(gl,p); return [ln.sx ? ln.ic + (x-ln.ec)/ln.sx : x, y]; })); }
+    drawPaths(mx, shifted, tw, "rgba(31,157,85,.28)");
+  } else {
+    strokes.forEach(s=>strokeOn(mx,s,"#e0201f", 2));
+    mx.globalCompositeOperation = "destination-out";
+    drawPaths(mx, paths, tw + tol*2, "#000");
+    mx.globalCompositeOperation = "source-over";
+  }
+  return {pct, inside, cover, outside: fit ? 0 : ink - inkIn};
 }
 function rating(p){
   if (p>=90) return "Awesome!";
@@ -638,9 +918,104 @@ function rating(p){
   return "Keep trying!";
 }
 function showStars(){document.querySelectorAll(".count").forEach(c=>c.textContent = S.stars)}
-function addStar(){ S.stars++; store.set("stars",S.stars); showStars(); }
+function addStar(n=1){ S.stars+=n; store.set("stars",S.stars); showStars(); logDay("stars", n); }
 function hideResult(){ $("result").classList.remove("on"); mx.clearRect(0,0,W,H); scored = null; }
-function showButtons(...ids){ for (const id of ["again","goNext","notYet","gotIt"]) $(id).hidden = !ids.includes(id); }
+function showButtons(...ids){ for (const id of ["again","nextRound","goNext","notYet","gotIt"]) $(id).hidden = !ids.includes(id); }
+
+/* ---------- progress tracking ---------- */
+const dayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function logDay(field, n=1){
+  const k = dayKey(), days = S.stats.days, d = days[k] || (days[k] = {items:0, stars:0, listen:0});
+  d[field] = (d[field]||0) + n;
+  const keys = Object.keys(days).sort(); while (keys.length > 120) delete days[keys.shift()];
+  store.set("stats", S.stats);
+}
+function noteLetter(ch, pct){
+  const v = S.stats.letters[ch] || (S.stats.letters[ch] = {n:0, avg:0, h:0});
+  v.n++; v.avg = Math.round(v.avg + (pct - v.avg)/Math.min(v.n, 10));
+}
+function noteHint(ch){
+  const v = S.stats.letters[ch] || (S.stats.letters[ch] = {n:0, avg:0, h:0});
+  v.h = (v.h||0) + 1; store.set("stats", S.stats);
+}
+
+/* ---------- sticker book ---------- */
+const splitEmoji = t => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(t)].map(x=>x.segment) : Array.from(t);
+function addSticker(){
+  const b = S.book, pi = b.pages.length-1, page = b.pages[pi];
+  const theme = STICKER_PAGES[pi % STICKER_PAGES.length], all = splitEmoji(theme.stickers);
+  const free = all.filter(e=>!page.some(x=>x.e===e));
+  const e = (free.length ? free : all)[Math.floor(Math.random()*(free.length||all.length))];
+  page.push({e, r: Math.round(Math.random()*30-15)});
+  const full = page.length >= STICKERS_PER_PAGE;
+  if (full) b.pages.push([]);
+  store.set("book", b);
+  return {e, full};
+}
+function completeItem(){
+  logDay("items"); if (isListen()) logDay("listen");
+  const st = addSticker();
+  $("rSticker").textContent = st.e;
+  if (st.full){ addStar(3); setTimeout(()=>speak("Your sticker page is full! Here are three bonus stars!"), 1200); }
+}
+let bookAt = 0;
+function renderBook(){
+  const b = S.book, page = b.pages[bookAt] || [], theme = STICKER_PAGES[bookAt % STICKER_PAGES.length];
+  $("bookName").textContent = theme.name;
+  $("bookNum").textContent = `Page ${bookAt+1} of ${b.pages.length}`;
+  $("bookPage").style.background = theme.bg;
+  let h = "";
+  for (let i=0;i<STICKERS_PER_PAGE;i++){ const x = page[i]; h += x ? `<div class="slot" style="transform:rotate(${x.r}deg)">${x.e}</div>` : `<div class="slot empty"></div>`; }
+  $("bookPage").innerHTML = h;
+  $("bookPrev").disabled = bookAt===0; $("bookNext").disabled = bookAt>=b.pages.length-1;
+}
+$("bookBtn").onclick = ()=>{ bookAt = S.book.pages.length-1; if (bookAt>0 && !S.book.pages[bookAt].length) bookAt--; renderBook(); $("book").classList.add("open"); };
+$("bookPrev").onclick = ()=>{ if (bookAt>0){ bookAt--; renderBook(); } };
+$("bookNext").onclick = ()=>{ if (bookAt<S.book.pages.length-1){ bookAt++; renderBook(); } };
+$("closeBook").onclick = ()=>$("book").classList.remove("open");
+$("book").addEventListener("click", e=>{ if (e.target===$("book")) $("closeBook").click(); });
+
+/* ---------- progress page (for grown-ups) ---------- */
+function renderProgress(){
+  const days = S.stats.days, wk = [];
+  for (let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); wk.push({d, v: days[dayKey(d)] || {items:0,stars:0,listen:0}}); }
+  const sum = f => wk.reduce((a,x)=>a+(x.v[f]||0),0), mx = Math.max(1, ...wk.map(x=>x.v.items));
+  const lt = S.stats.letters;
+  const tile = c => { const v = lt[c]; if (!v || !v.n) return `<div class="lt">${c}<small>–</small></div>`;
+    const cls = v.avg>=80 ? "g" : v.avg>=60 ? "y" : "r"; return `<div class="lt ${cls}">${c}<small>${v.avg}%</small></div>`; };
+  const tricky = trickyLetters();
+  const hints = Object.entries(lt).filter(([,v])=>v.h>=2).sort((a,b)=>b[1].h-a[1].h).slice(0,6);
+  $("progBody").innerHTML = `
+    <h3>The last 7 days</h3>
+    <div class="kpis"><div class="kpi"><b>${sum("items")}</b>words and sentences finished</div><div class="kpi"><b>${sum("stars")}</b>stars earned</div><div class="kpi"><b>${sum("listen")}</b>listen challenges done</div></div>
+    <div class="bars">${wk.map(x=>`<div class="bar"><span>${x.v.items||""}</span><i style="height:${Math.round(80*x.v.items/mx)}%"></i>${x.d.toLocaleDateString(undefined,{weekday:"short"})}</div>`).join("")}</div>
+    <h3>How each letter is going</h3>
+    <div class="lgrid">${"abcdefghijklmnopqrstuvwxyz".split("").map(tile).join("")}</div>
+    <div class="lgrid" style="margin-top:6px">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(tile).join("")}</div>
+    <div class="lgrid" style="margin-top:6px">${"0123456789".split("").map(tile).join("")}</div>
+    <div class="legendRow"><span>🟩 80% and up</span><span>🟨 60 to 79%</span><span>🟥 under 60%</span><span>Average of his last 10 tries at each letter</span></div>
+    <h3>Tricky letters</h3>
+    ${tricky.length ? `<div>${tricky.map(c=>`<b style="font:700 26px Andika,sans-serif;margin-right:12px">${c}</b>`).join("")}</div><button id="practiceTricky">✍️ Practice these letters</button>` : `<p>No tricky letters yet. Letters show up here after a few tries if they score under 75%.</p>`}
+    ${hints.length ? `<h3>Stroke helper stepped in most on</h3><p>${hints.map(([c,v])=>`<b style="font:700 22px Andika,sans-serif">${c}</b> (${v.h} times)`).join(", ")}</p>` : ""}`;
+  const pt = $("practiceTricky");
+  if (pt) pt.onclick = ()=>{ S.theme="letters"; S.group="tricky"; store.set("theme",S.theme); store.set("group",S.group);
+    $("progress").classList.remove("open"); $("settings").classList.remove("open"); newItem(); say("Let's practice your tricky letters!"); };
+}
+$("openProg").onclick = ()=>{ renderProgress(); $("progress").classList.add("open"); };
+$("closeProg").onclick = ()=>$("progress").classList.remove("open");
+$("progress").addEventListener("click", e=>{ if (e.target===$("progress")) $("closeProg").click(); });
+$("resetProg").onclick = ()=>{ S.stats = {days:{}, letters:{}}; store.set("stats", S.stats); renderProgress(); };
+
+/* ---------- background music (quiet, loops) ---------- */
+const music = new Audio("audio/music.mp3"); music.loop = true; music.preload = "auto";
+let musicOK = false, ducked = false;
+const setVol = () => { music.volume = Math.min(1, S.vol * (ducked ? 0.35 : 1)); };
+function duck(on){ ducked = on; setVol(); }
+function startMusic(){ if (S.music && musicOK && music.paused) music.play().catch(()=>{}); }
+music.addEventListener("canplay", ()=>{ musicOK = true; $("musicBtn").hidden = false; $("musicBtn").setAttribute("aria-pressed", S.music); setVol(); }, {once:true});
+$("musicBtn").onclick = ()=>{ S.music = !S.music; store.set("music", S.music); $("musicBtn").setAttribute("aria-pressed", S.music); S.music ? startMusic() : music.pause(); };
+document.addEventListener("pointerdown", startMusic);
+document.addEventListener("visibilitychange", ()=>{ if (document.hidden) music.pause(); });
 $("submit").onclick = ()=>{
   if (!strokes.length){ say(cur.math ? "Write your answer first!" : "Try writing it first!", 0.95); return; }
   stopAnim();
@@ -651,25 +1026,30 @@ $("submit").onclick = ()=>{
     showMathAnswer();
     $("rTitle").textContent = `${m.a} ${m.op==="+"?"+":"−"} ${m.b} = ${m.ans}`;
     $("rPct").textContent = "Does your answer match?";
-    $("rStar").style.visibility = "hidden"; $("legend").hidden = true;
+    $("rStar").style.visibility = "hidden"; $("legend").hidden = true; $("rSticker").textContent = "";
     showButtons("notYet","gotIt"); res.classList.add("math","on");
     say(`${m.a} ${m.op==="+"?"plus":"minus"} ${m.b} equals ${m.ans}. Did you get it?`, 0.9);
     return;
   }
   const r = score(); scored = r;
-  const pass = r.pct >= 50;
-  if (pass) addStar();
+  const pass = r.pct >= 50, lastStage = cur.stage >= stages()-1, bonus = isListen() && lastStage;
+  $("rSticker").textContent = "";
+  if (pass) addStar(bonus ? 2 : 1);
+  if (pass && lastStage) completeItem();
+  if (isListen() && cur.stage===1){ cur.revealed = true; renderCard(); }
   $("rTitle").textContent = rating(r.pct);
-  $("rPct").textContent = r.pct + "% " + (pass ? "· you earned a star" : "· no star this time");
+  $("rPct").textContent = r.pct + "% " + (pass ? (bonus ? "· you earned 2 stars" : "· you earned a star") : "· no star this time");
   $("rStar").style.visibility = pass ? "visible" : "hidden";
   $("legend").hidden = !(r.outside > 3);
-  showButtons(...(pass ? ["again","goNext"] : ["again"]));
+  $("nextRound").textContent = isListen() ? "Now with no guide ➜" : "Next round ➜";
+  showButtons(...(pass ? ["again", lastStage ? "goNext" : "nextRound"] : ["again"]));
   res.classList.add(pass ? "pass" : "miss", "on");
   say(pass ? rating(r.pct) : "Keep trying! You can do it.", 0.95);
 };
-$("again").onclick = ()=>{ strokes=[]; drawPad(); hideResult(); };
+$("again").onclick = ()=>{ strokes=[]; drawPad(); hideResult(); if (cur.revealed){ cur.revealed = false; renderCard(); } };
+$("nextRound").onclick = advanceStage;
 $("goNext").onclick = newItem;
-$("gotIt").onclick = ()=>{ addStar(); say("Great job!", 0.95); newItem(); };
+$("gotIt").onclick = ()=>{ addStar(); completeItem(); say("Great job!", 0.95); newItem(); };
 $("notYet").onclick = ()=>{
   $("result").classList.remove("on"); scored = null;
   say("That's OK! Try writing the right answer, then tap New one.", 0.95);
@@ -682,10 +1062,10 @@ $("colors").addEventListener("click", e=>{
   S.color = b.dataset.c; store.set("color",S.color);
   document.querySelectorAll(".dot").forEach(d=>d.setAttribute("aria-pressed", d===b));
 });
-$("undo").onclick = ()=>{strokes.pop();drawPad();if(scored && !scored.math)hideResult()};
+$("undo").onclick = ()=>{strokes.pop();drawPad();if(scored && !scored.math)hideResult();if(cur.revealed){cur.revealed=false;renderCard()}};
 $("clear").onclick = ()=>{strokes=[];drawPad();if(scored)hideResult(); else if(cur.math) mx.clearRect(0,0,W,H)};
 $("next").onclick = newItem;
-$("hear").onclick = ()=>say(cur.say || cur.w);
+$("hear").onclick = ()=>{ startMusic(); say(cur.say || cur.w); };
 $("spell").onclick = spell;
 $("showMe").onclick = ()=>{ if (anim) stopAnim(); else showMe(); };
 
@@ -694,24 +1074,28 @@ function renderTiles(){
   const hasCustom = customItems().length > 0;
   $("tiles").innerHTML = THEMES.filter(t=>t.id!=="custom"||hasCustom).map(t=>
     `<button data-t="${t.id}" aria-pressed="${t.id===S.theme}"><span aria-hidden="true">${t.icon}</span>${t.name}</button>`).join("");
-  $("mWords").setAttribute("aria-pressed", S.mode==="words");
-  $("mSent").setAttribute("aria-pressed", S.mode==="sentences");
+  document.querySelectorAll(".modes button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.mode===S.mode));
+  $("groupsBox").hidden = S.theme!=="letters";
+  $("groups").innerHTML = LETTER_GROUPS.map(g=>`<button data-g="${g.id}" aria-pressed="${g.id===S.group}"><span aria-hidden="true">${g.icon}</span>${g.name}</button>`).join("");
 }
+$("groups").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-g]"); if(!b) return;
+  S.group = b.dataset.g; store.set("group",S.group); renderTiles();
+});
 $("themeBtn").onclick = ()=>{ renderTiles(); $("themes").classList.add("open"); };
 $("tiles").addEventListener("click", e=>{
   const b = e.target.closest("button[data-t]"); if(!b) return;
   S.theme = b.dataset.t; store.set("theme",S.theme); renderTiles();
 });
-$("mWords").onclick = ()=>{S.mode="words";store.set("mode",S.mode);renderTiles()};
-$("mSent").onclick = ()=>{S.mode="sentences";store.set("mode",S.mode);renderTiles()};
+document.querySelectorAll(".modes button").forEach(b=>b.onclick = ()=>{ S.mode = b.dataset.mode; store.set("mode",S.mode); renderTiles(); });
 $("closeTheme").onclick = ()=>{ $("themes").classList.remove("open"); newItem(); };
 $("themes").addEventListener("click", e=>{ if(e.target===$("themes")) $("closeTheme").click(); });
 
 /* settings */
 const set = $("settings");
-const KEYS = ["len","kase","trace","markers","strict","mathLevel","mathOp","carry","penOnly","autoSay","custom"];
-const ctl = {len:"len",kase:"caseSel",trace:"trace",markers:"markers",strict:"strict",mathLevel:"mathLevel",mathOp:"mathOp",carry:"carry",penOnly:"penOnly",autoSay:"autoSay",custom:"custom"};
-const readCtl = k => { const el=$(ctl[k]); return el.type==="checkbox" ? el.checked : el.value; };
+const KEYS = ["len","kase","trace","markers","strict","mathLevel","mathOp","carry","penOnly","autoSay","custom","paper","fade","hints","talk","music","vol"];
+const ctl = {len:"len",kase:"caseSel",trace:"trace",markers:"markers",strict:"strict",mathLevel:"mathLevel",mathOp:"mathOp",carry:"carry",penOnly:"penOnly",autoSay:"autoSay",custom:"custom",paper:"paper",fade:"fade",hints:"hints",talk:"talk",music:"music",vol:"vol"};
+const readCtl = k => { const el=$(ctl[k]); return el.type==="checkbox" ? el.checked : el.type==="range" ? parseFloat(el.value) : el.value; };
 $("gear").onclick = ()=>{
   for (const k of KEYS){ const el=$(ctl[k]); if (el.type==="checkbox") el.checked=S[k]; else el.value=S[k]; }
   set.classList.add("open");
@@ -722,19 +1106,32 @@ $("closeSet").onclick = ()=>{
   if (S.theme==="custom" && !customItems().length) S.theme="mix";
   for (const k of [...KEYS,"theme"]) store.set(k,S[k]);
   set.classList.remove("open");
+  setVol(); $("musicBtn").setAttribute("aria-pressed", S.music); S.music ? startMusic() : music.pause();
   if (changed) newItem();
-  else { if (!cur.math) $("word").textContent=shown(cur.w); hideResult(); relayout(); }
+  else { cur.stage = Math.min(cur.stage||0, stages()-1); renderCard(); hideResult(); relayout(); }
 };
 $("resetStars").onclick = ()=>{S.stars=0;store.set("stars",0);showStars()};
 set.addEventListener("click", e=>{if(e.target===set)$("closeSet").click()});
 
+if (location.hostname==="localhost") window.__wt = {L:()=>L, cur:()=>cur, S, toXY, newItem, advanceStage};
+const hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
 new ResizeObserver(size).observe($("board"));
 showStars();
 const start = ()=>{ size(); newItem(); };
 (document.fonts && document.fonts.load) ? document.fonts.load('40px Andika').then(start,start) : start();
 
+// Ask Chrome to keep saved stars, stickers and progress even when the tablet is low on space.
+try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
 if ("serviceWorker" in navigator && location.protocol==="https:"){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
+  // when an update arrives, reload once so the new version shows (stars are kept: they live in this tablet's storage)
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+    if (reloaded || !hadController) return; reloaded = true;
+    const go = ()=>location.reload();
+    if (!strokes.length && !scored) go(); else document.addEventListener("visibilitychange", ()=>{ if (document.hidden) go(); }, {once:true});
+  });
 }
 }
 </script>
