@@ -411,14 +411,15 @@ function subLabel(){
   return s;
 }
 function renderCard(){
-  const hide = isListen() && cur.stage===1 && !cur.revealed;
+  // step 2 of Listen mode keeps the word on the card, only the guide on the lines goes away
+  const noGuide = isListen() && cur.stage===1;
   const sw = cur.math ? cur.w : shown(cur.w);
-  $("word").textContent = hide ? "Listen and write it!" : sw;
-  $("word").classList.toggle("long", hide || sw.length > 12);
-  $("pic").textContent = hide ? "🎧" : cur.p;
+  $("word").textContent = sw;
+  $("word").classList.toggle("long", sw.length > 12);
+  $("pic").textContent = cur.p;
   $("sub").textContent = subLabel();
-  $("spell").hidden = !!cur.math || hide || !!cur.raw;
-  $("showMe").hidden = !!cur.math || hide;
+  $("spell").hidden = !!cur.math || !!cur.raw;
+  $("showMe").hidden = !!cur.math || noGuide;
 }
 function newItem(){
   stopAnim();
