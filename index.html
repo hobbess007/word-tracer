@@ -90,7 +90,7 @@ main canvas{position:absolute;inset:0;width:100%;height:100%}
   <span id="rStar" aria-hidden="true">★</span>
   <span id="rSticker" aria-hidden="true"></span>
   <div><div id="rTitle"></div><div id="rPct"></div></div>
-  <div id="legend">Red = outside the letters</div>
+  <div id="legend">Red = letters to work on</div>
   <span class="grow"></span>
   <div class="btns">
     <button id="again">Try again</button><button id="nextRound">Next round ➜</button><button id="goNext">Next ➜</button>
@@ -840,10 +840,54 @@ pad.addEventListener("pointerup", endStroke);
 pad.addEventListener("pointercancel", endStroke);
 pad.addEventListener("contextmenu", e=>e.preventDefault());
 
-/* ---------- scoring ---------- */
-const STRICT = {easy:1.45, normal:1, hard:0.7};
-function makeCanvas(k){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const x=c.getContext("2d",{willReadFrequently:true});x.scale(k,k);return [c,x]}
-const alphaOn = (d,i) => d[i*4+3] > 100;
+/* ---------- scoring ----------
+   Each letter is judged on its own:
+   1. his writing on each line is slid and stretched sideways to line up with the word, so writing a bit off the gray letters is fine
+   2. strokes are grouped into letter spots, and each group's shape is compared with every letter's shape
+      (point-cloud matching). If it looks more like a different letter, that letter scores almost nothing.
+   3. smaller parts: sitting on the writing lines at the right height, and (with the full guide) staying on the gray letters. */
+const STRICT = {easy:1.25, normal:1, hard:0.8};
+const RN = 32;
+function resample(strokes){
+  const lines = strokes.filter(s=>s.length>1), dots = strokes.filter(s=>s.length===1);
+  let total = 0; for (const s of lines) total += pathLen(s);
+  if (!total) { const p = strokes[0][0]; return Array(RN).fill(p); }
+  const I = total/(RN-1), out = []; let D = 0;
+  for (const s0 of lines){ const s = s0.map(p=>p.slice()); out.push(s[0]);
+    for (let i=1;i<s.length;i++){ const d = dist(s[i],s[i-1]);
+      if (D+d >= I && d>0){ const t=(I-D)/d, q=[s[i-1][0]+t*(s[i][0]-s[i-1][0]), s[i-1][1]+t*(s[i][1]-s[i-1][1])]; out.push(q); s.splice(i,0,q); D=0; }
+      else D += d; } }
+  for (const d of dots) out.push(d[0], d[0]);
+  while (out.length>RN) out.splice(Math.floor(out.length/2),1);
+  while (out.length<RN) out.push(out[out.length-1]);
+  return out;
+}
+function normCloud(pts){
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,cx=0,cy=0;
+  for (const [x,y] of pts){ x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);cx+=x;cy+=y; }
+  cx/=pts.length; cy/=pts.length; const sc = Math.max(x1-x0, y1-y0) || 1;
+  return pts.map(([x,y])=>[(x-cx)/sc, (y-cy)/sc]);
+}
+function greedyMatch(a,b,start){
+  const n = a.length, used = new Uint8Array(n); let sum = 0, i = start;
+  do { let m=-1, md=Infinity; for (let j=0;j<n;j++) if (!used[j]){ const d = Math.hypot(a[i][0]-b[j][0], a[i][1]-b[j][1]); if (d<md){ md=d; m=j; } }
+    used[m] = 1; sum += (1 - ((i-start+n)%n)/n)*md; i = (i+1)%n; } while (i!==start);
+  return sum;
+}
+function cloudDist(a,b){ let best = Infinity; for (let i=0;i<RN;i+=5) best = Math.min(best, greedyMatch(a,b,i), greedyMatch(b,a,i)); return best; }
+const TPL = {};
+for (const c of "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") TPL[c] = normCloud(resample(G[c].s.map(st=>st.map(([x,y])=>[x,y]))));
+const LOOKALIKE = {l:"I1i", I:"l1", i:"l", "1":"lI", q:"g9", g:"q9", "9":"gq", "0":"oO", o:"0", O:"0"};
+function judgeShape(ch, strokesUp){
+  const p = normCloud(resample(strokesUp)), de = cloudDist(p, TPL[ch]);
+  const isDigit = /[0-9]/.test(ch), swap = ch===ch.toLowerCase() ? ch.toUpperCase() : ch.toLowerCase();
+  let other = Infinity, who = "";
+  for (const c in TPL){
+    if (c===ch || c===swap || (LOOKALIKE[ch]||"").includes(c) || /[0-9]/.test(c)!==isDigit) continue;
+    const d = cloudDist(p, TPL[c]); if (d<other){ other = d; who = c; }
+  }
+  return {de, other, who};
+}
 // With no guide, he may write a bit left/right or wider/narrower than the hidden letters.
 // Slide and stretch each line of his writing sideways to line up before scoring.
 function fitStrokes(){
@@ -864,51 +908,72 @@ function fitStrokes(){
   });
   return {strokes: out, lines};
 }
+function alignLines(){
+  // per line: sideways shift + stretch (like fitStrokes) and a small up/down shift
+  const fit = fitStrokes();
+  fit.lines.forEach((ln,li)=>{
+    let iy0=Infinity, iy1=-Infinity, ey0=Infinity, ey1=-Infinity;
+    for (const si of ln.idx) for (const p of strokes[si].pts){ iy0=Math.min(iy0,p.y*H); iy1=Math.max(iy1,p.y*H); }
+    for (const gl of L.glyphs) if (gl.line===li) for (const st of gl.g.s) for (const p of st){ const y = toXY(gl,p)[1]; ey0=Math.min(ey0,y); ey1=Math.max(ey1,y); }
+    ln.dy = ln.idx.length ? Math.max(-0.3*L.cap, Math.min(0.3*L.cap, (ey0+ey1)/2 - (iy0+iy1)/2)) : 0;
+  });
+  return fit;
+}
 function score(){
-  const k = 0.5, lvl = guideLevel(), f = STRICT[S.strict]*(lvl==="full"?1:lvl==="faint"?1.3:1.7);
-  const pw = penWidth(), tw = traceWidth(), paths = tracePaths();
-  const tol = (L.cap*0.1 + pw*0.6)*f;
-  const fit = lvl==="none" ? fitStrokes() : null, sc = fit ? fit.strokes : strokes;
-  const [zc, zx] = makeCanvas(k); drawPaths(zx, paths, tw + tol*2, "#000");
-  const [bc, bx] = makeCanvas(k); drawPaths(bx, paths, tw, "#000");
-  const [ic, ix] = makeCanvas(k); sc.forEach(s=>strokeOn(ix,s,"#000"));
-  const [fc, fx] = makeCanvas(k); sc.forEach(s=>strokeOn(fx,s,"#000", L.cap*0.18*f));
-  const Z = zx.getImageData(0,0,zc.width,zc.height).data, B = bx.getImageData(0,0,bc.width,bc.height).data;
-  const I = ix.getImageData(0,0,ic.width,ic.height).data, F = fx.getImageData(0,0,fc.width,fc.height).data;
-  let ink=0, inkIn=0, body=0, bodyHit=0;
-  for (let i=0, n=Z.length/4; i<n; i++){
-    if (alphaOn(I,i)){ ink++; if (alphaOn(Z,i)) inkIn++; }
-    if (alphaOn(B,i)){ body++; if (alphaOn(F,i)) bodyHit++; }
-  }
-  const inside = ink ? inkIn/ink : 0, cover = body ? bodyHit/body : 0;
-  const pct = Math.round(100*Math.pow(inside*cover, 0.8));
-  // each letter's own score, for the progress page
-  const cw = zc.width, ch = zc.height, pad = (tw/2 + tol)*k;
-  for (const gl of L.glyphs){
-    if (!/[A-Za-z0-9]/.test(gl.ch)) continue;
-    const pts = gl.g.s.flat().map(p=>toXY(gl,p));
-    const x0 = Math.max(0, Math.floor(Math.min(...pts.map(p=>p[0]))*k - pad)), x1 = Math.min(cw-1, Math.ceil(Math.max(...pts.map(p=>p[0]))*k + pad));
-    const y0 = Math.max(0, Math.floor(Math.min(...pts.map(p=>p[1]))*k - pad)), y1 = Math.min(ch-1, Math.ceil(Math.max(...pts.map(p=>p[1]))*k + pad));
-    let a=0, ai=0, b=0, bh=0;
-    for (let y=y0;y<=y1;y++) for (let x=x0;x<=x1;x++){ const i = y*cw+x;
-      if (alphaOn(I,i)){ a++; if (alphaOn(Z,i)) ai++; }
-      if (alphaOn(B,i)){ b++; if (alphaOn(F,i)) bh++; } }
-    if (b) noteLetter(gl.ch, Math.round(100*Math.pow((a?ai/a:0)*(bh/b), 0.8)));
+  const lvl = guideLevel(), f = STRICT[S.strict];
+  const cap = L.cap, tol = (cap*0.1 + penWidth()*0.6)*1.2;
+  const fit = alignLines();
+  // letter spots
+  const spots = L.glyphs.map((gl,gi)=>{ const pts = gl.g.s.flat().map(p=>toXY(gl,p)); const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
+    return {gl, gi, cx:(Math.min(...xs)+Math.max(...xs))/2, x0:Math.min(...xs), x1:Math.max(...xs), y0:Math.min(...ys), y1:Math.max(...ys), paths: gl.g.s.map(st=>st.map(p=>toXY(gl,p))), mine:[], raw:[] }; });
+  fit.strokes.forEach((s,si)=>{
+    const ln = fit.lines.findIndex(l=>l.idx.includes(si)), lnObj = fit.lines[ln];
+    const pts = s.pts.map(p=>[p.x*W, p.y*H + (lnObj ? lnObj.dy : 0)]);
+    const cx = pts.reduce((a,p)=>a+p[0],0)/pts.length;
+    let best = null; for (const sp of spots) if (sp.gl.line===ln){ const d = Math.abs(sp.cx-cx); if (!best || d<best.d) best = {d, sp}; }
+    if (best){ best.sp.mine.push(pts); best.sp.raw.push(si); }
+  });
+  let total = 0, count = 0;
+  for (const sp of spots){
+    const ch = sp.gl.ch;
+    if (!TPL[ch]){ continue; }
+    count++;
+    if (!sp.mine.length){ sp.score = 0; sp.wrong = false; noteLetter(ch, 0); continue; }
+    const {de, other, who} = judgeShape(ch, sp.mine.map(st=>st.map(([x,y])=>[x,-y])));
+    let shape = Math.max(0, Math.min(1, (2.2*f - de)/(2.2*f - 0.8*f)));
+    const wrong = de > 1.7*f && de/other > 1.5;
+    if (wrong) shape = Math.min(shape, 0.15);
+    // on the writing lines: compare his letter's top and bottom (before any up/down shift) with where they belong
+    let iy0=Infinity, iy1=-Infinity; for (const si of sp.raw) for (const p of strokes[si].pts){ iy0=Math.min(iy0,p.y*H); iy1=Math.max(iy1,p.y*H); }
+    const off = (Math.abs(iy0-sp.y0) + Math.abs(iy1-sp.y1))/2/cap;
+    const lines = Math.max(0, Math.min(1, 1 - (off - 0.12*f)/0.35));
+    let sc = shape*(0.8 + 0.2*lines);
+    if (lvl==="full"){
+      // staying on the gray letter: a small part of the score
+      let n=0, inn=0; for (const si of sp.raw) for (const p of strokes[si].pts){ n++; if (Math.min(...sp.paths.map(pp=>pp.length>1 ? distToPath([p.x*W,p.y*H],pp) : dist([p.x*W,p.y*H],pp[0]))) <= tol*f) inn++; }
+      sc *= 0.85 + 0.15*(n ? inn/n : 0);
+    }
+    sp.score = sc; sp.wrong = wrong; sp.who = who;
+    noteLetter(ch, Math.round(sc*100));
+    total += sc;
   }
   store.set("stats", S.stats);
+  let pct = count ? Math.round(100*total/count) : 0;
+  // a wrong letter means no star, however neat the rest is
+  if (spots.some(sp=>sp.wrong)) pct = Math.min(pct, 45);
+  // feedback: letters that need work turn red; their right shape shows faintly in green where he wrote
   mx.clearRect(0,0,W,H);
-  if (fit){
-    // no guide: show the letters he was aiming for, lined up over his writing
-    const shifted = [];
-    for (const gl of L.glyphs){ const ln = fit.lines[gl.line]; for (const st of gl.g.s) shifted.push(st.map(p=>{ const [x,y] = toXY(gl,p); return [ln.sx ? ln.ic + (x-ln.ec)/ln.sx : x, y]; })); }
-    drawPaths(mx, shifted, tw, "rgba(31,157,85,.28)");
-  } else {
-    strokes.forEach(s=>strokeOn(mx,s,"#e0201f", 2));
-    mx.globalCompositeOperation = "destination-out";
-    drawPaths(mx, paths, tw + tol*2, "#000");
-    mx.globalCompositeOperation = "source-over";
+  let needWork = 0;
+  for (const sp of spots){
+    if (sp.score===undefined) continue;
+    const ln = fit.lines[sp.gl.line];
+    if (lvl==="none" || sp.score < 0.5 || sp.wrong){
+      const shifted = sp.paths.map(pp=>pp.map(([x,y])=>[ln && ln.sx ? ln.ic + (x-ln.ec)/ln.sx : x, y - (ln ? ln.dy : 0)]));
+      drawPaths(mx, shifted, traceWidth(), "rgba(31,157,85,.28)");
+    }
+    if (sp.score < 0.5 || sp.wrong){ needWork++; for (const si of sp.raw) strokeOn(mx, strokes[si], "#e0201f"); }
   }
-  return {pct, inside, cover, outside: fit ? 0 : ink - inkIn};
+  return {pct, outside: needWork};
 }
 function rating(p){
   if (p>=90) return "Awesome!";
@@ -1040,7 +1105,7 @@ $("submit").onclick = ()=>{
   $("rTitle").textContent = rating(r.pct);
   $("rPct").textContent = r.pct + "% " + (pass ? (bonus ? "· you earned 2 stars" : "· you earned a star") : "· no star this time");
   $("rStar").style.visibility = pass ? "visible" : "hidden";
-  $("legend").hidden = !(r.outside > 3);
+  $("legend").hidden = !(r.outside > 0);
   $("nextRound").textContent = isListen() ? "Now with no guide ➜" : "Next round ➜";
   showButtons(...(pass ? ["again", lastStage ? "goNext" : "nextRound"] : ["again"]));
   res.classList.add(pass ? "pass" : "miss", "on");
@@ -1113,7 +1178,7 @@ $("closeSet").onclick = ()=>{
 $("resetStars").onclick = ()=>{S.stars=0;store.set("stars",0);showStars()};
 set.addEventListener("click", e=>{if(e.target===set)$("closeSet").click()});
 
-if (location.hostname==="localhost") window.__wt = {L:()=>L, cur:()=>cur, S, toXY, newItem, advanceStage};
+if (location.hostname==="localhost") window.__wt = {L:()=>L, cur:()=>cur, S, toXY, newItem, advanceStage, relayout, renderCard, G};
 const hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
 new ResizeObserver(size).observe($("board"));
 showStars();
