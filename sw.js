@@ -6,7 +6,7 @@ const MUSIC = 'word-tracer-music-1';
 importScripts('voice.js');
 const FILES = ['./', './index.html', './glyphs.js', './cues.js', './voice.js', './manifest.webmanifest', './andika.woff2',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
-const VOICE = [...new Set(Object.values(self.VOICE_CLIPS || {}))].map(f => './audio/voice/' + f);
+const VOICE = Array.from({length: self.VOICE_BUNDLES || 0}, (_, i) => `./audio/voice-${i}.json`);
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION)

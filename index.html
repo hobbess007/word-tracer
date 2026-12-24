@@ -442,7 +442,18 @@ function advanceStage(){
 }
 
 /* ---------- speech: recorded warm voice clips, tablet voice for everything else ---------- */
-const CLIPS = window.VOICE_CLIPS || {};
+const CLIPS = window.VOICE_CLIPS || {}, BUNDLE_OF = window.VOICE_BUNDLE || {};
+const bundles = {}, clipUrls = {};
+function loadBundle(i){ return bundles[i] || (bundles[i] = fetch(`audio/voice-${i}.json`).then(r=>r.json()).catch(()=>{ delete bundles[i]; return {}; })); }
+async function clipUrl(f){
+  if (clipUrls[f]) return clipUrls[f];
+  const b = await loadBundle(BUNDLE_OF[f]), b64 = b[f];
+  if (!b64) return null;
+  const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+  return clipUrls[f] = URL.createObjectURL(new Blob([u8], {type:"audio/mpeg"}));
+}
+// warm up the clip bundles in the background so the first word plays without a wait
+setTimeout(()=>{ for (let i=0;i<(window.VOICE_BUNDLES||0);i++) loadBundle(i); }, 800);
 let clipAudio = null, voiceEnd = null;
 function utter(text, rate){const u=new SpeechSynthesisUtterance(text);u.rate=rate||0.8;u.lang="en-US";return u}
 function stopVoice(){
@@ -466,10 +477,14 @@ function speak(text, rate){
     };
     const f = CLIPS[text] || CLIPS[text.toLowerCase()] || CLIPS[text.replace(/[.,!?]+$/,"")] || CLIPS[text.replace(/[.,!?]+$/,"").toLowerCase()];
     if (!f) return tts();
-    const a = new Audio("audio/voice/" + f); clipAudio = a;
+    const a = new Audio(); clipAudio = a;
     a.onended = () => { if (clipAudio===a) clipAudio = null; end(true); };
     a.onerror = () => { if (clipAudio===a){ clipAudio = null; tts(); } };
-    a.play().catch(()=>{ if (clipAudio===a){ clipAudio = null; tts(); } });
+    clipUrl(f).then(url=>{
+      if (clipAudio!==a) return;
+      if (!url){ clipAudio = null; return tts(); }
+      a.src = url; a.play().catch(()=>{ if (clipAudio===a){ clipAudio = null; tts(); } });
+    });
   });
 }
 function say(text, rate){ stopVoice(); return speak(text, rate); }
