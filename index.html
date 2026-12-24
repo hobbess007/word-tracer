@@ -273,36 +273,37 @@ const sp = s => s.split("|").map(x => { const [w, p] = x.split("~"); return [w.t
 const THEMES = [
   {id:"mix", name:"Mix", icon:"🌟"},
   {id:"animals", name:"Animals", icon:"🐾",
-   words: sp("cat~🐱|dog~🐶|pig~🐷|cow~🐮|fox~🦊|owl~🦉|bee~🐝|duck~🦆|frog~🐸|fish~🐟|bear~🐻|lion~🦁|goat~🐐|deer~🦌|wolf~🐺|shark~🦈|whale~🐳|zebra~🦓|horse~🐴|sheep~🐑|tiger~🐯|snake~🐍|mouse~🐭|rabbit~🐰|turtle~🐢|monkey~🐵|penguin~🐧|giraffe~🦒|octopus~🐙|elephant~🐘|butterfly~🦋|dinosaur~🦕|kangaroo~🦘|hamster~🐹|dolphin~🐬"),
-   sentences: ["The cat can nap.","I see a big bear.","The duck can swim.","A frog can jump.","The fox is red.","Look at the owl.","The pig is pink.","A shark has teeth.","The lion can roar."]},
+   words: sp("cat~🐱|dog~🐶|pig~🐷|cow~🐮|fox~🦊|owl~🦉|bee~🐝|duck~🦆|frog~🐸|fish~🐟|bear~🐻|lion~🦁|goat~🐐|deer~🦌|wolf~🐺|shark~🦈|whale~🐳|zebra~🦓|horse~🐴|sheep~🐑|tiger~🐯|snake~🐍|mouse~🐭|rabbit~🐰|turtle~🐢|monkey~🐵|penguin~🐧|giraffe~🦒|octopus~🐙|elephant~🐘|butterfly~🦋|dinosaur~🦕|kangaroo~🦘|hamster~🐹|dolphin~🐬|ant~🐜|bat~🦇|crab~🦀|seal~🦭|swan~🦢|snail~🐌|camel~🐫|koala~🐨|panda~🐼|llama~🦙|otter~🦦|eagle~🦅|parrot~🦜|chicken~🐔|rooster~🐓|puppy~🐶|kitten~🐱|donkey|gorilla~🦍|hippo~🦛|rhino~🦏|leopard~🐆|cheetah~🐆|squirrel~🐿️|hedgehog~🦔|raccoon~🦝|beaver~🦫|lobster~🦞|jellyfish|flamingo~🦩|peacock~🦚|ladybug~🐞|lizard~🦎|crocodile~🐊|moose"),
+   sentences: ["The cat can nap.", "I see a big bear.", "The duck can swim.", "A frog can jump.", "The fox is red.", "Look at the owl.", "The pig is pink.", "A shark has teeth.", "The lion can roar.", "The bat flies at night.", "A snail is slow.", "The panda eats a lot.", "The owl says hoot.", "A camel has a hump.", "The bee can buzz.", "The puppy wants to play.", "A whale is very big.", "The hippo likes mud."]},
   {id:"colors", name:"Colors", icon:"🎨",
-   words: sp("red~🟥|blue~🟦|green~🟩|yellow~🟨|orange~🟧|purple~🟪|pink~🩷|brown~🟫|black~⬛|white~⬜|gray~🩶|gold~🥇|silver~🥈"),
-   sentences: ["The sun is yellow.","My hat is red.","The sky is blue.","The grass is green.","I like purple.","The snow is white.","A frog is green."]},
+   words: sp("red~🟥|blue~🟦|green~🟩|yellow~🟨|orange~🟧|purple~🟪|pink~🩷|brown~🟫|black~⬛|white~⬜|gray~🩶|gold~🥇|silver~🥈|tan~🟫|navy~🟦|teal|peach~🍑|lime~🟩|mint~🌿|rose~🌹|plum|cream|coral~🪸|violet~🟪|maroon~🟥|turquoise"),
+   sentences: ["The sun is yellow.", "My hat is red.", "The sky is blue.", "The grass is green.", "I like purple.", "The snow is white.", "A frog is green.", "My shoes are black.", "The apple is red.", "A banana is yellow.", "The leaf is green.", "I see a pink pig.", "The sea is blue.", "My cat is orange."]},
   {id:"holidays", name:"Holidays", icon:"🎄",
-   words: sp("Christmas~🎄|Santa~🎅|snow~❄️|gift~🎁|tree~🎄|star~⭐|elf~🧝|sled~🛷|bell~🔔|reindeer~🦌|snowman~⛄|cookie~🍪|Halloween~🎃|pumpkin~🎃|ghost~👻|witch~🧙|candy~🍬|spider~🕷️|costume~🎭|Thanksgiving~🦃|turkey~🦃|pie~🥧|Easter~🐣|egg~🥚|bunny~🐰|Valentine~💝|heart~❤️|birthday~🎂|cake~🎂|party~🎉|balloon~🎈|fireworks~🎆|New Year~🎆|holiday~🎉"),
-   sentences: ["I see the tree.","Santa has a sled.","I like my gift.","The ghost says boo.","We eat pie.","Happy birthday to you.","The pumpkin is big.","I made a snowman."]},
+   words: sp("Christmas~🎄|Santa~🎅|snow~❄️|gift~🎁|tree~🎄|star~⭐|elf~🧝|sled~🛷|bell~🔔|reindeer~🦌|snowman~⛄|cookie~🍪|Halloween~🎃|pumpkin~🎃|ghost~👻|witch~🧙|candy~🍬|spider~🕷️|costume~🎭|Thanksgiving~🦃|turkey~🦃|pie~🥧|Easter~🐣|egg~🥚|bunny~🐰|Valentine~💝|heart~❤️|birthday~🎂|cake~🎂|party~🎉|balloon~🎈|fireworks~🎆|New Year~🎆|holiday~🎉|Hanukkah~🕎|menorah~🕎|dreidel|Kwanzaa|candle~🕯️|wreath|stocking~🧦|ornament|lights~✨|presents~🎁|wrapping|angel~👼|carol~🎶|mittens~🧤|scarf~🧣|hot cocoa~☕|gingerbread~🍪|candy cane~🍬|North Pole|chimney|sleigh~🛷|bat~🦇|mask~🎭|treat~🍬|trick|broom~🧹|leaves~🍂|parade|feast~🍗|basket~🧺|chocolate~🍫|flag|picnic~🧺|card~💌"),
+   sentences: ["I see the tree.", "Santa has a sled.", "I like my gift.", "The ghost says boo.", "We eat pie.", "Happy birthday to you.", "The pumpkin is big.", "I made a snowman.", "Santa came last night.", "We light the candles.", "I hang my stocking.", "The elf is on the shelf.", "Trick or treat!", "We hunt for eggs.", "I made you a card.", "Let's eat some cake."]},
   {id:"cars", name:"Race Cars", icon:"🏎️",
-   words: sp("race car~🏎️|booster~⚡|track~🏁|loop~🔄|ramp|jump|speed~💨|fast~💨|turbo~💨|wheel~🛞|tire~🛞|engine~⚙️|crash~💥|flames~🔥|finish~🏁|racer~🏎️|trophy~🏆|garage|monster truck~🚚|pit stop~🔧|drift|launcher~🚀|stunt|race~🏁|win~🏆|car~🚗|truck~🚚"),
-   sentences: ["My car is fast.","The car goes in the loop.","Hit the booster!","The race car is red.","I won the race.","Go fast on the track.","The truck can jump."]},
+   words: sp("race car~🏎️|booster~⚡|track~🏁|loop~🔄|ramp|jump|speed~💨|fast~💨|turbo~💨|wheel~🛞|tire~🛞|engine~⚙️|crash~💥|flames~🔥|finish~🏁|racer~🏎️|trophy~🏆|garage|monster truck~🚚|pit stop~🔧|drift|launcher~🚀|stunt|race~🏁|win~🏆|car~🚗|truck~🚚|driver|helmet~⛑️|steering wheel|gas~⛽|fuel~⛽|pedal|brake|gear~⚙️|motor|exhaust|smoke~💨|skid|spin~🌀|flag~🏁|lap|pole|checkered~🏁|first~🥇|second~🥈|third~🥉|zoom~💨|vroom|honk|road~🛣️|bridge~🌉|tunnel|jump ramp"),
+   sentences: ["My car is fast.", "The car goes in the loop.", "Hit the booster!", "The race car is red.", "I won the race.", "Go fast on the track.", "The truck can jump.", "Zoom down the ramp!", "My car has big wheels.", "The red car wins.", "Put on your helmet.", "Vroom, vroom, go!", "The car went in the tunnel.", "I came in first."]},
   {id:"pokemon", name:"Pokémon", icon:"⚡",
-   words: sp("Pikachu|Eevee|Cubone|Aron|Pichu|Charmander|Squirtle|Bulbasaur|Jigglypuff|Snorlax|Meowth|Psyduck|Togepi|Mew|Mewtwo|Lucario|Gengar|Charizard|Ditto|Magikarp|Piplup|Mudkip|Gible|Riolu|Lapras|Vulpix|Poké Ball|trainer|badge~🏅|evolve|battle|gym"),
-   sentences: ["I like Pikachu.","Cubone has a bone.","Aron is made of steel.","Eevee can evolve.","Throw the Poké Ball.","Pikachu is yellow.","Snorlax likes to nap."]},
+   words: sp("Pikachu|Eevee|Cubone|Aron|Pichu|Charmander|Squirtle|Bulbasaur|Jigglypuff|Snorlax|Meowth|Psyduck|Togepi|Mew|Mewtwo|Lucario|Gengar|Charizard|Ditto|Magikarp|Piplup|Mudkip|Gible|Riolu|Lapras|Vulpix|Poké Ball|trainer|badge~🏅|evolve|battle|gym|Raichu|Ivysaur|Venusaur|Charmeleon|Wartortle|Blastoise|Caterpie|Butterfree|Pidgey|Rattata|Sandshrew|Clefairy|Oddish|Growlithe|Arcanine|Machop|Geodude|Onix|Slowpoke|Gastly|Haunter|Dratini|Dragonite|Sylveon|Umbreon|Vaporeon|Jolteon|Flareon|Greninja|Sprigatito|Fuecoco|Quaxly"),
+   sentences: ["I like Pikachu.", "Cubone has a bone.", "Aron is made of steel.", "Eevee can evolve.", "Throw the Poké Ball.", "Pikachu is yellow.", "Snorlax likes to nap.", "Charmander has a flame.", "Squirtle can swim.", "Gengar likes to hide.", "Mew can float.", "Ditto can change.", "Psyduck has a headache.", "I caught a Pokémon."]},
   {id:"minecraft", name:"Minecraft", icon:"⛏️",
-   words: sp("creeper|Chicken Jockey~🐔|zombie~🧟|skeleton~💀|diamond~💎|pickaxe~⛏️|sword~🗡️|axe~🪓|shield~🛡️|bow~🏹|torch~🔥|chest~📦|lava~🌋|cave|block~🧱|craft|mine~⛏️|Steve|Alex|Enderman|Ender Dragon~🐉|Nether~🔥|portal|villager|golem|redstone|emerald~💚|TNT~💥|potion~🧪|pig~🐷|cow~🐮|chicken~🐔|sheep~🐑|wolf~🐺|spider~🕷️|slime|bed~🛏️|cake~🎂"),
-   sentences: ["Look out for the creeper.","I found a diamond.","The Chicken Jockey is fast.","I mine with my pickaxe.","Build a big house.","The pig is pink.","Do not dig down."]},
+   words: sp("creeper|Chicken Jockey~🐔|zombie~🧟|skeleton~💀|diamond~💎|pickaxe~⛏️|sword~🗡️|axe~🪓|shield~🛡️|bow~🏹|torch~🔥|chest~📦|lava~🌋|cave|block~🧱|craft|mine~⛏️|Steve|Alex|Enderman|Ender Dragon~🐉|Nether~🔥|portal|villager|golem|redstone|emerald~💚|TNT~💥|potion~🧪|pig~🐷|cow~🐮|chicken~🐔|sheep~🐑|wolf~🐺|spider~🕷️|slime|bed~🛏️|cake~🎂|iron|gold|coal|ore|furnace|crafting table|oak|birch|spruce|planks|stone|cobblestone|obsidian|bedrock|dirt|sand|gravel|wool|bucket~🪣|shovel|hoe|armor|helmet|boots~🥾|arrow~🏹|bread~🍞|apple~🍎|carrot~🥕|wheat~🌾|seeds|farm|village|biome|ocean~🌊|desert~🏜️|jungle|snow golem|Wither"),
+   sentences: ["Look out for the creeper.", "I found a diamond.", "The Chicken Jockey is fast.", "I mine with my pickaxe.", "Build a big house.", "The pig is pink.", "Do not dig down.", "I need more wood.", "Make a crafting table.", "Put on your armor.", "The zombie is green.", "Light up the cave.", "I tamed a wolf.", "Let's build a farm."]},
   {id:"states", name:"50 States", icon:"🗺️",
    words: sp("Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming"),
-   sentences: ["Texas is very big.","Alaska is cold.","Hawaii has volcanoes.","Florida is warm.","California has big trees.","There are fifty states."]},
+   sentences: ["Texas is very big.", "Alaska is cold.", "Hawaii has volcanoes.", "Florida is warm.", "California has big trees.", "There are fifty states.", "Maine has lots of trees.", "Arizona is hot.", "Ohio is in the middle.", "New York has a big city.", "Colorado has tall mountains.", "Michigan has big lakes."]},
   {id:"numwords", name:"Number Words", icon:"🔤",
-   words: sp("one~1️⃣|two~2️⃣|three~3️⃣|four~4️⃣|five~5️⃣|six~6️⃣|seven~7️⃣|eight~8️⃣|nine~9️⃣|ten~🔟|eleven~11|twelve~12|thirteen~13|fourteen~14|fifteen~15|sixteen~16|seventeen~17|eighteen~18|nineteen~19|twenty~20|thirty~30|forty~40|fifty~50|sixty~60|seventy~70|eighty~80|ninety~90|hundred~100|thousand~1000|zero~0"),
-   sentences: ["I see three dogs.","I have two hands.","A dog has four legs.","Two and two make four.","I can count to ten.","A spider has eight legs."]},
+   words: sp("one~1️⃣|two~2️⃣|three~3️⃣|four~4️⃣|five~5️⃣|six~6️⃣|seven~7️⃣|eight~8️⃣|nine~9️⃣|ten~🔟|eleven~11|twelve~12|thirteen~13|fourteen~14|fifteen~15|sixteen~16|seventeen~17|eighteen~18|nineteen~19|twenty~20|thirty~30|forty~40|fifty~50|sixty~60|seventy~70|eighty~80|ninety~90|hundred~100|thousand~1000|zero~0|first~🥇|second~🥈|third~🥉|fourth|fifth|sixth|seventh|eighth|ninth|tenth|half|dozen|double|pair|twice|once|none|both|many|few|more|less|most|equal|plus~➕|minus~➖|count|number|million|billion"),
+   sentences: ["I see three dogs.", "I have two hands.", "A dog has four legs.", "Two and two make four.", "I can count to ten.", "A spider has eight legs.", "I am five years old.", "Ten is more than two.", "A week has seven days.", "I have ten toes.", "A bug has six legs.", "I am first in line."]},
   {id:"numerals", name:"Numerals", icon:"🔢", numerals:true},
   {id:"math", name:"Math", icon:"➕", math:true},
   {id:"sight", name:"Sight Words", icon:"👀",
-   words: sp("the|and|you|see|can|like|look|play|said|was|are|one|two|my|we|go|me|is|it|to|he|she|in|up|big|red|blue|come|here|not|for|with|have|they|what")},
+   words: sp("the|and|you|see|can|like|look|play|said|was|are|one|two|my|we|go|me|is|it|to|he|she|in|up|big|red|blue|come|here|not|for|with|have|they|what|at|all|am|an|as|be|but|by|did|do|down|eat|get|good|had|has|her|him|his|into|jump|little|make|new|no|now|of|on|our|out|please|ran|ride|saw|so"),
+   sentences: ["I can see you.", "We like to play.", "Look at me.", "Can you jump?", "I said no.", "Come here, please.", "She ran up.", "He is my friend."]},
   {id:"everyday", name:"Everyday", icon:"🏠",
-   words: sp("cat~🐱|sun~☀️|hat~🎩|bus~🚌|cup~🥤|bed~🛏️|egg~🥚|car~🚗|box~📦|map~🗺️|key~🔑|toy~🧸|pie~🥧|jet~✈️|book~📖|milk~🥛|kite~🪁|ball~⚽|boat~⛵|cake~🎂|moon~🌙|tree~🌳|rain~🌧️|apple~🍎|house~🏠|train~🚆|clock~🕐|grape~🍇|pizza~🍕|robot~🤖|banana~🍌|rocket~🚀|flower~🌸|pencil~✏️|castle~🏰|rainbow~🌈|balloon~🎈|sandwich~🥪"),
-   sentences: ["I see a cat.","The dog can run.","I like the sun.","Look at the big bus.","We go to the park.","I can see a star.","The fish can swim."]},
+   words: sp("cat~🐱|sun~☀️|hat~🎩|bus~🚌|cup~🥤|bed~🛏️|egg~🥚|car~🚗|box~📦|map~🗺️|key~🔑|toy~🧸|pie~🥧|jet~✈️|book~📖|milk~🥛|kite~🪁|ball~⚽|boat~⛵|cake~🎂|moon~🌙|tree~🌳|rain~🌧️|apple~🍎|house~🏠|train~🚆|clock~🕐|grape~🍇|pizza~🍕|robot~🤖|banana~🍌|rocket~🚀|flower~🌸|pencil~✏️|castle~🏰|rainbow~🌈|balloon~🎈|sandwich~🥪|sock~🧦|shoe~👟|coat~🧥|door~🚪|chair~🪑|table|lamp~💡|bath~🛁|soap~🧼|brush~🪥|spoon~🥄|fork~🍴|plate~🍽️|bowl~🥣|bread~🍞|cheese~🧀|juice~🧃|water~💧|bike~🚲|truck~🚚|plane~✈️|ship~🚢|drum~🥁|bell~🔔|star~⭐|cloud~☁️|snow~❄️|leaf~🍃|rock~🪨|shell~🐚|park|school~🏫|teacher|family|friend|baby~👶|doctor|window~🪟"),
+   sentences: ["I see a cat.", "The dog can run.", "I like the sun.", "Look at the big bus.", "We go to the park.", "I can see a star.", "The fish can swim.", "I brush my teeth.", "Put on your shoes.", "I ride my bike.", "We eat at the table.", "The baby is asleep.", "I love my family.", "It is time for bed."]},
   {id:"letters", name:"Letters", icon:"✍️", letters:true},
   {id:"custom", name:"My Words", icon:"✏️"}
 ];
@@ -463,7 +464,7 @@ function speak(text, rate){
         setTimeout(()=>end(true), 2500 + text.length*110);
       }catch(e){ end(true); }
     };
-    const f = CLIPS[text];
+    const f = CLIPS[text] || CLIPS[text.toLowerCase()] || CLIPS[text.replace(/[.,!?]+$/,"")] || CLIPS[text.replace(/[.,!?]+$/,"").toLowerCase()];
     if (!f) return tts();
     const a = new Audio("audio/voice/" + f); clipAudio = a;
     a.onended = () => { if (clipAudio===a) clipAudio = null; end(true); };
@@ -472,13 +473,11 @@ function speak(text, rate){
   });
 }
 function say(text, rate){ stopVoice(); return speak(text, rate); }
-function spell(){
-  try{
-    stopVoice();
-    const isSentence = cur.w.trim().split(/\s+/).length>2;
-    if (isSentence) cur.w.split(/\s+/).forEach(w=>speechSynthesis.speak(utter(w,0.6)));
-    else { [...cur.w].filter(c=>/\S/.test(c)).forEach(c=>speechSynthesis.speak(utter(c,0.7))); speechSynthesis.speak(utter(cur.w,0.8)); }
-  }catch(e){}
+async function spell(){
+  stopVoice();
+  const isSentence = cur.w.trim().split(/\s+/).length>2;
+  const parts = isSentence ? cur.w.split(/\s+/) : [...[...cur.w].filter(c=>/[A-Za-z0-9]/.test(c)).map(c=>c.toLowerCase()), cur.w];
+  for (const t of parts){ if (!(await speak(t, isSentence ? 0.6 : 0.7))) return; }
 }
 
 /* ---------- text layout with traced letters ---------- */
