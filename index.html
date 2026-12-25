@@ -28,7 +28,7 @@ svg{width:28px;height:28px;flex:none}
 <style>
 header{display:flex;align-items:center;gap:10px;padding:10px 14px}
 #card{flex:1;display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:8px 14px;box-shadow:0 4px 0 rgba(30,40,110,.25);min-height:72px}
-#pic{font-size:44px;line-height:1}
+#pic{font-size:44px;line-height:1;flex:none}
 #word{font-size:clamp(28px,5.5vw,46px);font-weight:700;letter-spacing:.03em;line-height:1.1}
 #word.long{font-size:clamp(20px,3.2vw,30px);letter-spacing:0}
 #sub{font-size:15px;color:#6a6f94;font-weight:700}
@@ -304,6 +304,7 @@ const THEMES = [
   {id:"everyday", name:"Everyday", icon:"🏠",
    words: sp("cat~🐱|sun~☀️|hat~🎩|bus~🚌|cup~🥤|bed~🛏️|egg~🥚|car~🚗|box~📦|map~🗺️|key~🔑|toy~🧸|pie~🥧|jet~✈️|book~📖|milk~🥛|kite~🪁|ball~⚽|boat~⛵|cake~🎂|moon~🌙|tree~🌳|rain~🌧️|apple~🍎|house~🏠|train~🚆|clock~🕐|grape~🍇|pizza~🍕|robot~🤖|banana~🍌|rocket~🚀|flower~🌸|pencil~✏️|castle~🏰|rainbow~🌈|balloon~🎈|sandwich~🥪|sock~🧦|shoe~👟|coat~🧥|door~🚪|chair~🪑|table|lamp~💡|bath~🛁|soap~🧼|brush~🪥|spoon~🥄|fork~🍴|plate~🍽️|bowl~🥣|bread~🍞|cheese~🧀|juice~🧃|water~💧|bike~🚲|truck~🚚|plane~✈️|ship~🚢|drum~🥁|bell~🔔|star~⭐|cloud~☁️|snow~❄️|leaf~🍃|rock~🪨|shell~🐚|park|school~🏫|teacher|family|friend|baby~👶|doctor|window~🪟"),
    sentences: ["I see a cat.", "The dog can run.", "I like the sun.", "Look at the big bus.", "We go to the park.", "I can see a star.", "The fish can swim.", "I brush my teeth.", "Put on your shoes.", "I ride my bike.", "We eat at the table.", "The baby is asleep.", "I love my family.", "It is time for bed."]},
+  {id:"jokes", name:"Dad Jokes", icon:"😄", jokes: [["What do you call a sleeping dinosaur?", "A dino-snore!"], ["Why did the cookie go to the doctor?", "It felt crummy."], ["What do cows read?", "Cattle-logs!"], ["Why can't a bike stand up?", "It is two tired."], ["What did one wall say to the other?", "Meet you at the corner."], ["What do you call a bear with no teeth?", "A gummy bear!"], ["Why did the math book look sad?", "It had too many problems."], ["What has ears but cannot hear?", "A cornfield."], ["Why do bees have sticky hair?", "They use honeycombs."], ["What do you call a cow with no legs?", "Ground beef!"], ["What do you call a pig that does karate?", "A pork chop!"], ["Why did the banana go to the doctor?", "It was not peeling well."], ["What do you call a dog magician?", "A labracadabrador!"], ["What do elves learn in school?", "The elf-abet!"], ["Why are fish so smart?", "They live in schools."], ["What do you call a lazy kangaroo?", "A pouch potato!"], ["What did the ocean say to the beach?", "Nothing, it just waved."], ["How do you make a lemon drop?", "Just let it fall."], ["What do you call a funny mountain?", "Hill-arious!"], ["Why did the egg hide?", "It was a little chicken."], ["What do you call a snowman in summer?", "A puddle!"], ["What do frogs order at lunch?", "French flies!"], ["Why did the scarecrow win a prize?", "He was out standing in his field."], ["What is a cat's favorite color?", "Purr-ple!"], ["Why don't eggs tell jokes?", "They would crack up."], ["What do you call a train of bubble gum?", "A chew-chew train!"], ["What is a snake's favorite subject?", "Hiss-tory!"], ["Why did the cow cross the road?", "To get to the udder side."], ["What kind of tree fits in your hand?", "A palm tree!"], ["What do you call a sleeping bull?", "A bulldozer!"], ["What do you give a sick bird?", "Tweetment!"], ["Why was the broom late?", "It over-swept!"], ["What do owls say on Halloween?", "Happy Owl-o-ween!"], ["What did the zero say to the eight?", "Nice belt!"], ["Why can't Elsa have a balloon?", "She will let it go."], ["Why did the teddy bear skip dessert?", "It was already stuffed."], ["What do you call a duck that gets all A's?", "A wise quacker!"], ["What falls but never gets hurt?", "Rain!"], ["What do you call a dinosaur that is sleeping?", "A stega-snore-us!"], ["Why did the robot go on vacation?", "It needed to recharge."]]},
   {id:"letters", name:"Letters", icon:"✍️", letters:true},
   {id:"custom", name:"My Words", icon:"✏️"}
 ];
@@ -326,7 +327,7 @@ const S = {
   book: store.get("book",{pages:[[]]}), stats: store.get("stats",{days:{},letters:{}})
 };
 if (!["words","sentences","listenW","listenS"].includes(S.mode)) S.mode = "words";
-const isListen = () => S.mode==="listenW" || S.mode==="listenS";
+const isListen = () => (S.mode==="listenW" || S.mode==="listenS") && !cur.joke;
 const baseMode = () => (S.mode==="sentences" || S.mode==="listenS") ? "sentences" : "words";
 if (!byId[S.theme]) S.theme = "mix";
 
@@ -371,6 +372,7 @@ function groupLetters(){
   return g.letters.split(" ");
 }
 function itemsFor(t, mode){
+  if (t.jokes) return t.jokes.map(([a,b])=>({w:a, joke:[a,b], p:t.icon, t}));
   if (t.letters) return groupLetters().map(c=>({w:`${c} ${c} ${c}`, say:c, p:t.icon, t, raw:true}));
   if (t.id==="custom") return customItems().map(w=>({w, p:t.icon, t}));
   if (t.numerals || t.math) return [{w:"#GEN", p:t.icon, t}];
@@ -381,7 +383,7 @@ function itemsFor(t, mode){
 function pool(){
   const t = byId[S.theme];
   let items = [];
-  if (t.id==="mix") THEMES.forEach(x=>{ if(!["mix","custom"].includes(x.id) && !x.numerals && !x.math && !x.letters) items.push(...itemsFor(x,baseMode())); });
+  if (t.id==="mix") THEMES.forEach(x=>{ if(!["mix","custom"].includes(x.id) && !x.numerals && !x.math && !x.letters && !x.jokes) items.push(...itemsFor(x,baseMode())); });
   else items = itemsFor(t, baseMode());
   if (!items.length && baseMode()==="sentences") items = itemsFor(t,"words");
   if (!items.length && t.words) items = t.words.map(([w,p])=>({w,p:p||t.icon,t}));
@@ -394,9 +396,10 @@ function shown(w){
   if (S.kase==="title") return w.charAt(0).toUpperCase()+w.slice(1);
   return w;
 }
-function stages(){ if (cur.math) return 1; if (isListen()) return 2; return (S.fade && S.trace) ? 3 : 1; }
+function stages(){ if (cur.math) return 1; if (cur.joke) return 2; if (isListen()) return 2; return (S.fade && S.trace) ? 3 : 1; }
 function guideLevel(){
   if (!S.trace || cur.math) return "none";
+  if (cur.joke) return "full";
   if (isListen()) return cur.stage===0 ? "full" : "none";
   if (S.fade) return ["full","faint","none"][cur.stage] || "full";
   return "full";
@@ -405,6 +408,7 @@ function subLabel(){
   const t = byId[S.theme];
   if (t.math || t.numerals) return t.name;
   let s;
+  if (t.jokes) return t.name + " · " + (cur.stage===0 ? "The joke" : "The punchline");
   if (t.letters) s = t.name + " · " + ((LETTER_GROUPS.find(g=>g.id===S.group)||LETTER_GROUPS[0]).name);
   else s = t.name + " · " + (baseMode()==="sentences" && (t.sentences || t.id==="mix") ? "Sentences" : "Words");
   if (isListen()) s += " · " + (cur.stage===0 ? "Step 1: with the guide" : "Step 2: no guide");
@@ -419,7 +423,7 @@ function renderCard(){
   $("word").classList.toggle("long", sw.length > 12);
   $("pic").textContent = cur.p;
   $("sub").textContent = subLabel();
-  $("spell").hidden = !!cur.math || !!cur.raw;
+  $("spell").hidden = !!cur.math || !!cur.raw || !!cur.joke;
   $("showMe").hidden = !!cur.math || noGuide;
 }
 function newItem(){
@@ -431,13 +435,15 @@ function newItem(){
   else if (cur.w==="#GEN") cur.w = numeral();
   strokes = []; hideResult(); renderCard(); relayout(); drawPad();
   if (isListen() && !cur.math) say("Listen, then write it.").then(ok=>{ if (ok) speak(cur.say || cur.w); });
-  else if (S.autoSay) say(cur.say || cur.w);
+  else if (S.autoSay || cur.joke) say(cur.say || cur.w);
   $("themeBtn").innerHTML = `<span aria-hidden="true">${byId[S.theme].icon}</span>Category`;
 }
 function advanceStage(){
   cur.stage++; cur.revealed = false; cur.done = {}; cur.hinted = new Set();
+  if (cur.joke) cur.w = cur.joke[1];
   strokes = []; stopAnim(); hideResult(); renderCard(); relayout(); drawPad();
-  if (isListen()) say("Now write it without the guide!").then(ok=>{ if (ok) speak(cur.say || cur.w); });
+  if (cur.joke) say(cur.w);
+  else if (isListen()) say("Now write it without the guide!").then(ok=>{ if (ok) speak(cur.say || cur.w); });
   else say(cur.stage===1 ? "Now try it a little fainter!" : "Now try it with just the lines!");
 }
 
@@ -1121,7 +1127,7 @@ $("submit").onclick = ()=>{
   $("rPct").textContent = r.pct + "% " + (pass ? (bonus ? "· you earned 2 stars" : "· you earned a star") : "· no star this time");
   $("rStar").style.visibility = pass ? "visible" : "hidden";
   $("legend").hidden = !(r.outside > 0);
-  $("nextRound").textContent = isListen() ? "Now with no guide ➜" : "Next round ➜";
+  $("nextRound").textContent = cur.joke ? "See the punchline ➜" : isListen() ? "Now with no guide ➜" : "Next round ➜";
   showButtons(...(pass ? ["again", lastStage ? "goNext" : "nextRound"] : ["again"]));
   res.classList.add(pass ? "pass" : "miss", "on");
   say(pass ? rating(r.pct) : "Keep trying! You can do it.", 0.95);

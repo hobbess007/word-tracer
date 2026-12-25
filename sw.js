@@ -1,7 +1,7 @@
 // Keeps Word Tracer working offline. Bump VERSION after changing any file.
 // Saved stars, stickers and progress live in the page's own storage, not in these caches,
 // so updating never erases them.
-const VERSION = 'word-tracer-v4';
+const VERSION = 'word-tracer-v5';
 const MUSIC = 'word-tracer-music-1';
 importScripts('voice.js');
 const FILES = ['./', './index.html', './glyphs.js', './cues.js', './voice.js', './manifest.webmanifest', './andika.woff2',
