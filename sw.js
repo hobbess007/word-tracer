@@ -1,7 +1,7 @@
 // Keeps Word Tracer working offline. Bump VERSION after changing any file.
 // Saved stars, stickers and progress live in the page's own storage, not in these caches,
 // so updating never erases them.
-const VERSION = 'word-tracer-v5';
+const VERSION = 'word-tracer-v6';
 const MUSIC = 'word-tracer-music-1';
 importScripts('voice.js');
 const FILES = ['./', './index.html', './glyphs.js', './cues.js', './voice.js', './manifest.webmanifest', './andika.woff2',
@@ -26,10 +26,11 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  // the page itself: try the network first so updates show up, fall back to the saved copy offline
+  // the page itself: open the saved copy right away (like the math app), so it starts even where the
+  // network is blocked or slow, such as inside Samsung Kids. New versions arrive through a new sw.js,
+  // which saves fresh copies of every file and then reloads the app once.
   if (e.request.mode === 'navigate'){
-    e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
-      .catch(() => caches.match('./index.html')));
+    e.respondWith(caches.match('./index.html').then(hit => hit || fetch(e.request)));
     return;
   }
   e.respondWith(caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request)));
